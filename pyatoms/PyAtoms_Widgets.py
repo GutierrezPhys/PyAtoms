@@ -100,9 +100,9 @@ class SimulatorWidget(QWidget):
 		self.lattice2 = "Hexagonal"
 		self.lattice3 = "Hexagonal"
 
-		self.freq = np.fft.fftfreq(self.pix, self.L/self.pix)
-		self.realResolution = self.L/self.pix
-		self.kResolution = 2*pi/self.L
+		self.realResolution = self.L/(self.pix-1)
+		self.freq = np.fft.fftfreq(self.pix, self.realResolution)
+		self.kResolution = 2*pi/(self.pix*self.realResolution)
 
 		self.e11 = 0
 		self.e12 = 0
@@ -1610,7 +1610,7 @@ class SimulatorWidget(QWidget):
 
 	def updateResolutions(self):
 		self.realResolution = self.L/(self.pix-1)
-		self.kResolution = 2*pi/self.L
+		self.kResolution = 2*pi/(self.pix*self.realResolution)
 		self.pix_res_label.setText("Real resolution: " + "       %.3f nm/pix"  % (self.realResolution) +
 		 "\nK-space resolution: " + "%.3f nm⁻¹/pix"  % (self.kResolution))
 
@@ -8358,10 +8358,16 @@ class SimulatorWidget(QWidget):
 
 		# Plot FFT of original image
 		
-		# Calculate min/max extent of k-space given N pixels and L distance for a sampling rate L/N
-		self.freq = np.fft.fftfreq(self.pix, self.L/self.pix)
-		extL = 2*np.pi*np.min(self.freq) 
-		extR = 2*np.pi*np.max(self.freq)
+		# Calculate min/max extent of k-space using simulation sampling interval, L/(N-1)
+		dx = self.L / (self.pix - 1)
+
+		self.freq = np.fft.fftfreq(self.pix, d=dx)
+
+		dk = 2 * np.pi / (self.pix * dx)
+
+		#imshow expects pixel boundaries rather than bin centers
+		extL = 2 * np.pi * np.min(self.freq) - dk / 2
+		extR = 2 * np.pi * np.max(self.freq) + dk / 2
 		
 		# # Below is an explicit calculation to see how Numpy sorts the frequencies for even/odd N pixels
 		# if self.pix%2==0:
@@ -8388,8 +8394,8 @@ class SimulatorWidget(QWidget):
 
 			else:
 				# apply the selected comparison FFT processing
-				simulationDx = self.L / self.pix
-				simulationDy = self.L / self.pix
+				simulationDx = self.L / (self.pix - 1)
+				simulationDy = self.L / (self.pix - 1)
 
 				simulationFFTDisplay, simulationFFTExtent = self.calculateComparisonFFTDisplay(
 					self.Z,
@@ -10382,7 +10388,7 @@ class SimulatorWidget(QWidget):
 			return mask
 
 		# reciprocal space coords used by the displayed FFT
-		k = 2 * np.pi * np.fft.fftshift(np.fft.fftfreq(self.pix, self.L/self.pix))
+		k = 2 * np.pi * np.fft.fftshift(np.fft.fftfreq(self.pix, d=self.L/(self.pix-1)))
 
 		mask = self.buildFFTSelectionMask(k, k, "Simulation")
 
