@@ -21,7 +21,7 @@ import os
 import webbrowser
 
 # safely parses tuple values from imported settings
-import ast 
+import ast
 
 import numpy as np
 
@@ -70,7 +70,7 @@ from .hexatoms import hexatoms, evaluateHexLatticeAtCoords
 from .squareatoms import squareatoms, evaluateSquareLatticeAtCoords
 from .stripes import stripes, evaluateStripesAtCoords
 from .moirelattice import moirelattice, calculateMoireWavelength, calculateMoireTwistAngle, calculateMoireLatticeConstant, calculateMixedMoireComponents
-from .experimental_data import ExperimentalData	
+from .experimental_data import ExperimentalData
 
 # Unicode chart for greek letters: https://unicode.org/charts/PDF/U0370.pdf
 # type '\u[CODE]'. Example: for alpha, it says 03B1, so type '\u03b1'
@@ -80,17 +80,17 @@ class SimulatorWidget(QWidget):
 
 	def __init__(self, parent, x, y, w, h):
 		super().__init__(parent)
-		
-		# Define all default values 
+
+		# Define all default values
 		self.moireBtn = "Single"
 		self.modeBtn = "Simple"
 		self.pix = 256
 		self.L = 7
 		self.center = 0,0
-	
+
 		self.theta_im = 0
 		self.theta_tw = 0
-		self.theta_tw2 = 0 
+		self.theta_tw2 = 0
 
 		self.a = 0.246
 		self.b = 0.246
@@ -109,10 +109,10 @@ class SimulatorWidget(QWidget):
 		self.e22 = 0
 		self.d11 = 0
 		self.d12 = 0
-		self.d22 = 0 
+		self.d22 = 0
 		self.f11 = 0
 		self.f12 = 0
-		self.f22 = 0 
+		self.f22 = 0
 
 		self.strain1_frame = 'Local lattice axes'
 		self.strain2_frame = 'Local lattice axes'
@@ -289,10 +289,10 @@ class SimulatorWidget(QWidget):
 
 
 		self.figure =plt.figure(figsize=(10,10))
-		
+
 		self.Z, self.fftZ = hexatoms(self.pix, self.L, self.a, self.theta_im, self.e11, self.e12, self.e22, self.alpha1, self.beta1, self.origin1, self.center, self.strain1_frame)
-		
-		
+
+
 
 		# STM topography time estimator
 		self.vt = 20 # velocity of tip scanner, for calculating how long the image should take when doing actual stm measurements
@@ -309,9 +309,9 @@ class SimulatorWidget(QWidget):
 		self.remain_map = self.time_map_tot - (self.days_map*86400)
 		self.hrs_map = int(self.remain_map // 3600)
 		self.mins_map = int(self.time_map_tot - (self.days_map*86400) - (3600*self.hrs_map)) // 60
-		
 
-		self.harry_counter = 0 
+
+		self.harry_counter = 0
 
 		# drift simulation defaults
 		self.drift_bool = False
@@ -386,9 +386,9 @@ class SimulatorWidget(QWidget):
 		self.fast_scan_dropdown = QComboBox(self)
 		self.fast_scan_dropdown.addItems(["Horizontal", "Vertical"])
 		self.fast_scan_dropdown.setCurrentText(self.fast_scan_direction)
-		 
+
 		self.fast_scan_dropdown.currentTextChanged.connect(self.updateDriftSettings)
-		
+
 		hbox_fast = QHBoxLayout()
 		hbox_fast.addWidget(self.fast_scan_label)
 		hbox_fast.addWidget(self.fast_scan_dropdown)
@@ -474,7 +474,7 @@ class SimulatorWidget(QWidget):
 			self.drift_error.setStandardButtons(QMessageBox.Retry)
 			x = self.drift_error.exec()
 
-	
+
 	def evaluateLayerAtCoords(self, X, Y, lattice_type, a, theta, e11, e12, e22, alpha, beta, origin, strain_frame = "Local lattice axes"):
 		"""
 		evaluate one layer (hex or square) at coords x and y
@@ -491,11 +491,11 @@ class SimulatorWidget(QWidget):
 
 		else:
 			return np.zeros_like(X)
-		
+
 	def evaluateCurrentStructureAtCoords(self, X, Y):
 		"""
 		evaluate the currently selected structure directly at x, y
-		
+
 		uses same logic as moirelattice
 		"""
 
@@ -515,7 +515,7 @@ class SimulatorWidget(QWidget):
 			self.strain1_frame
 		)
 
-		
+
 		if self.moireBtn == 'Single':
 			return Z1
 
@@ -604,7 +604,7 @@ class SimulatorWidget(QWidget):
 			return mat2gray(Z)
 
 		return Z1
-		
+
 
 
 
@@ -629,7 +629,7 @@ class SimulatorWidget(QWidget):
 
 		if vs == 0:
 			return Z_ideal
-		
+
 		dx = L / (pix - 1)
 		dy = L / (pix - 1)
 
@@ -1406,7 +1406,7 @@ class SimulatorWidget(QWidget):
 		self.pix_label.setToolTip("Create a square (pix x pix) image")
 		self.pix_input = QLineEdit(self)
 		self.pix_input.returnPressed.connect(self.updatePix) # Connect this intput dialog whenever the enter/return button is pressed
-		## !!!! use # .editingFinished.connect instead of .returnPressed.connect because it detects when enter/tab is pressed or if you click on a different widget in the gui. then it'll update  
+		## !!!! use # .editingFinished.connect instead of .returnPressed.connect because it detects when enter/tab is pressed or if you click on a different widget in the gui. then it'll update
 		## From https://doc.qt.io/qt-6/qlineedit.html#editingFinished
 		# self.pix_input.editingFinished.connect(self.updatePix) # nvm it doesnt work correctly
 		self.pix_input.setPlaceholderText(str(self.pix))
@@ -1434,13 +1434,13 @@ class SimulatorWidget(QWidget):
 
 		# Length of image
 		self.length_Label = QLabel("Image length, L: ")
-		self.length_Label.setToolTip("Length of image in nanometers") 
+		self.length_Label.setToolTip("Length of image in nanometers")
 		self.L_input = QLineEdit(self)
 		self.L_input.returnPressed.connect(self.updateL) # Connect this intput dialog whenever the enter/return button is pressed
 		# self.L_input.returnPressed.connect(self.update_vt) # Connect to update_vt function to calculate the new estimate time of STM image bc it depends on the length of image
 		self.L_input.setPlaceholderText(str(self.L))
 		self.L_input.setFixedWidth(70)
-		self.L_input.setToolTip("Length of image in nanometers") 
+		self.L_input.setToolTip("Length of image in nanometers")
 
 		# Literally just creates the little label next to the text box that says the units
 		self.L_Label = QLabel(" nm", self) # Display the corrected value. only up to 2 decimal pts
@@ -1463,7 +1463,7 @@ class SimulatorWidget(QWidget):
 
 		# Image twist angle theta
 		self.theta_label = QLabel("Scan angle, \u03b8:")
-		self.theta_label.setToolTip("Rotates the entire image by the input offset angle") 
+		self.theta_label.setToolTip("Rotates the entire image by the input offset angle")
 		self.theta_im_input = QLineEdit(self)
 		self.theta_im_input.returnPressed.connect(self.updateTheta) # Connect this intput dialog whenever the enter/return button is pressed
 		self.theta_im_input.setPlaceholderText(str(self.theta_im))
@@ -1494,7 +1494,7 @@ class SimulatorWidget(QWidget):
 		self.center_label.setToolTip("x,y distance (nm) to offset the center of the image. Default is no offset: 0,0")
 		self.center_input = QLineEdit(self)
 		self.center_input.returnPressed.connect(self.updateCenter) # Connect this input dialog whenever the enter/return button is pressed
-		## !!!! use # .editingFinished.connect instead of .returnPressed.connect because it detects when enter/tab is pressed or if you click on a different widget in the gui. then it'll update  
+		## !!!! use # .editingFinished.connect instead of .returnPressed.connect because it detects when enter/tab is pressed or if you click on a different widget in the gui. then it'll update
 		## From https://doc.qt.io/qt-6/qlineedit.html#editingFinished
 		# self.pix_input.editingFinished.connect(self.updatePix) # nvm it doesnt work correctly
 		self.center_input.setPlaceholderText(str(self.center))
@@ -1538,22 +1538,22 @@ class SimulatorWidget(QWidget):
 	def updatePix(self):
 
 		# if self.pix_input.hasFocus(): # to only try updating if you are clicked on/typing in the pix_input box. bc otherwise, if you put an invalid input, error messages keep popping up even after you click away from it.. its annoying.. jk it doesnt work :( onnly if you press enter it works, not if you do tab / click away)
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			# Checking for errors in the input before assigning self.pix to the input, to avoid the program crashing if input is complex number/typo 
+			# Checking for errors in the input before assigning self.pix to the input, to avoid the program crashing if input is complex number/typo
 			pix_temp = eval(self.pix_input.text())
 			if pix_temp >= 8192:
 				raise ValueError
 			elif type(pix_temp) == complex:
 				raise ValueError
-			else: 
+			else:
 				self.pix = eval(self.pix_input.text())
-				self.pix_SliderLabel.setText(' pix') 
+				self.pix_SliderLabel.setText(' pix')
 				self.pix_input.setPlaceholderText(str(self.pix))
 				self.updateSigma()
 				self.update_calc()
 				self.update_map_calc()
-				self.plotAtoms() 
+				self.plotAtoms()
 				self.updateResolutions()
 				self.harry_counter += 1
 				self.updateHarryCounter()
@@ -1567,17 +1567,17 @@ class SimulatorWidget(QWidget):
 			# self.pix_error.setText('Number of pixels exceeds 8192. Please enter a smaller number.')
 			# else:
 			self.pix_error.setText("Type in a valid number or numerical expression. Make sure the number of pixels does not exceed 8192")
-			
+
 			self.pix_error.setInformativeText("Your input for pix is: " +  str(self.pix_input.text()))
 			self.pix_error.setIcon(QMessageBox.Warning)
 			self.pix_error.setStandardButtons(QMessageBox.Retry)
 			x = self.pix_error.exec()
 
 	def updateL(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			
-			# Checking for errors in the input before assigning self.L to the input, to avoid the program crashing if input is complex number/typo 
+
+			# Checking for errors in the input before assigning self.L to the input, to avoid the program crashing if input is complex number/typo
 			L_temp = eval(self.L_input.text())
 			if L_temp >= 8192:
 				raise ValueError
@@ -1593,7 +1593,7 @@ class SimulatorWidget(QWidget):
 				self.update_calc()
 				self.update_map_calc()
 				self.plotAtoms()
-				self.updateResolutions()  
+				self.updateResolutions()
 				self.harry_counter += 1
 				self.updateHarryCounter()
 		except:
@@ -1615,11 +1615,11 @@ class SimulatorWidget(QWidget):
 		 "\nK-space resolution: " + "%.3f nm⁻¹/pix"  % (self.kResolution))
 
 	def updateTheta(self):
-		try: 
+		try:
 			self.theta_im = eval(self.theta_im_input.text())
 			# self.thetaLabel.adjustSize()
 			self.theta_im_input.setPlaceholderText(str(self.theta_im))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -1632,21 +1632,21 @@ class SimulatorWidget(QWidget):
 			x = self.theta_im_error.exec()
 
 	def updateCenter(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			# Checking for errors in the input before assigning self.center to the input, to avoid the program crashing if input is complex number/typo 
+			# Checking for errors in the input before assigning self.center to the input, to avoid the program crashing if input is complex number/typo
 			center_temp = eval(self.center_input.text())
 			if len(center_temp) !=2:
 				raise ValueError
 			elif type(center_temp) == complex:
 				raise ValueError
-			else: 
+			else:
 				self.center = eval(self.center_input.text())
-				self.center_SliderLabel.setText(' nm') 
+				self.center_SliderLabel.setText(' nm')
 				self.center_input.setPlaceholderText(str(self.center))
 				self.update_calc()
 				self.update_map_calc()
-				self.plotAtoms() 
+				self.plotAtoms()
 				self.harry_counter += 1
 				self.updateHarryCounter()
 		except:
@@ -1657,11 +1657,11 @@ class SimulatorWidget(QWidget):
 			self.center_error = QMessageBox()
 			self.center_error.setWindowTitle("Error")
 			self.center_error.setText("Type in a valid pair of real numbers separated by a single comma, e.g. 5.4,-1.2.")
-			
+
 			self.center_error.setInformativeText("Your input for center is: " +  str(self.center_input.text()))
 			self.center_error.setIcon(QMessageBox.Warning)
 			self.center_error.setStandardButtons(QMessageBox.Retry)
-			x = self.center_error.exec()		
+			x = self.center_error.exec()
 
 	def initMoireBtn(self):
 		groupBox = QGroupBox("Number of lattices and multilayer model")
@@ -1675,9 +1675,9 @@ class SimulatorWidget(QWidget):
 		self.trilayer.setToolTip("Create a trilayer moir\u00e9 lattice")
 
 		self.noMoire.setChecked(True) # Default value is no moire lattice. plot only 1 lattice
-		
 
-		## IMPORTANTTTT: have to connect all buttons to the SAME update__button function so theyll be like mutually exclusive. 
+
+		## IMPORTANTTTT: have to connect all buttons to the SAME update__button function so theyll be like mutually exclusive.
 		## so if you click one, it means the others are set to false, etc. this is defined in the updating moire btn function
 		self.yesMoire.toggled.connect(self.updateMoireBtn)
 		self.noMoire.toggled.connect(self.updateMoireBtn)
@@ -1788,8 +1788,8 @@ class SimulatorWidget(QWidget):
 
 			self.updateMoireCalcLayerVisibility()
 		try:
-			self.plotAtoms() 
-			self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+			self.plotAtoms()
+			self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 			self.updateHarryCounter()
 		except:
 			self.moire_btn_error = QMessageBox()
@@ -1809,8 +1809,8 @@ class SimulatorWidget(QWidget):
 				self.modeBtn = "Log"
 			# Update the plot every time user changes the button choice
 		try:
-			self.plotAtoms() 
-			self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+			self.plotAtoms()
+			self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 			self.updateHarryCounter()
 		except:
 			self.mode_btn_error = QMessageBox()
@@ -1824,7 +1824,7 @@ class SimulatorWidget(QWidget):
 	def initTimeEstimatorTabs(self):
 		"""
 		combine both time estimators into one tabbed widget
-		
+
 		the group-box title changes with the selected tab!
 		"""
 
@@ -1953,15 +1953,15 @@ class SimulatorWidget(QWidget):
 			self.topo_eta_label.setText("Est. time: " + str(self.hrs) + 'h ' + str(self.mins) + 'min ' + str(self.sec) + 's')
 		else:
 			pass
-		
+
 	def update_vt(self):
 
 		# if self.vt_input.hasFocus(): # commenting out bc it doesnt work like i wanted it to :(
 
 		if self.calc_topo_btn.isChecked():
-			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 					# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-				self.vt = eval(self.vt_input.text()) 
+				self.vt = eval(self.vt_input.text())
 				self.vt_input.setPlaceholderText(str(self.vt))
 
 				self.update_calc()
@@ -2481,7 +2481,7 @@ class SimulatorWidget(QWidget):
 
 		self.line_profile_table.setRowCount(0)
 
-		self.line_profile_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+		self.line_profile_table.setEditTriggers(QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed)
 
 		self.line_profile_table.setSelectionBehavior(QAbstractItemView.SelectRows)
 
@@ -2495,6 +2495,8 @@ class SimulatorWidget(QWidget):
 		self.line_profile_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
 
 		self.line_profile_table.cellClicked.connect(self.onLineProfileTableClicked)
+
+		self.line_profile_table.itemChanged.connect(self.onLineProfileTableEdited)
 
 		mainLayout.addWidget(self.line_profile_table)
 
@@ -2553,22 +2555,52 @@ class SimulatorWidget(QWidget):
 		self.line_profile_drag_start_start = None
 		self.line_profile_drag_start_end = None
 
+	def getSimulationCoordinates(self, numberPixels=None):
+		# match the coordinate grid used by the lattice generators
+		if numberPixels is None:
+			numberPixels = self.pix
+
+		spacing = self.L / (numberPixels - 1)
+
+		return (np.arange(numberPixels, dtype=float) - numberPixels // 2) * spacing
+
+	def getSimulationExtent(self):
+		# imshow requires pixel boundaries, NOT centers
+		coordinates = self.getSimulationCoordinates()
+		spacing = self.L / (self.pix - 1)
+
+		lower = coordinates[0] - spacing / 2
+		upper = coordinates[-1] + spacing / 2
+
+		return [lower, upper, lower, upper]
+
+	def simulationPhysicalToPixel(self, values, numberPixels):
+		#convert physical coords to fractional array indices
+		spacing = self.L / (numberPixels - 1)
+
+		return np.asarray(values, dtype=float) / spacing + numberPixels // 2
+
 	def getLinkedLineProfileBounds(self):
-		# simulation bounds
-		xMin = -self.L / 2
-		xMax = self.L / 2
-		yMin = -self.L / 2
-		yMax = self.L / 2
+		# bounds of the actual sim sample centers
+		coordinates = self.getSimulationCoordinates()
+
+		xMin = float(coordinates[0])
+		xMax = float(coordinates[-1])
+		yMin = float(coordinates[0])
+		yMax = float(coordinates[-1])
 
 		# in comparison mode, restrict the line to the area shared by sim and exp
 		if self.comparison_mode and self.experimental_data is not None:
-			extent = self.experimental_data.get_extent()
+			xCoords = np.asarray(self.experimental_data.x_display_nm, dtype=float)
+			yCoords = np.asarray(self.experimental_data.y_display_nm, dtype=float)
 
-			expXMin = min(extent[0], extent[1])
-			expXMax = max(extent[0], extent[1])
+			if len(xCoords) < 2 or len(yCoords) < 2:
+				return None
 
-			expYMin = min(extent[2], extent[3])
-			expYMax = max(extent[2], extent[3])
+			expXMin = float(np.min(xCoords))
+			expXMax = float(np.max(xCoords))
+			expYMin = float(np.min(yCoords))
+			expYMax = float(np.max(yCoords))
 
 			xMin = max(xMin, expXMin)
 			xMax = min(xMax, expXMax)
@@ -3074,8 +3106,8 @@ class SimulatorWidget(QWidget):
 			xPhysical = np.linspace(x1, x2, 64)
 			yPhysical = np.linspace(y1, y2, 64)
 
-			xPixels = (xPhysical + self.L / 2) / self.L * (nx - 1)
-			yPixels = (yPhysical + self.L / 2) / self.L * (ny - 1)
+			xPixels = self.simulationPhysicalToPixel(xPhysical, nx)
+			yPixels = self.simulationPhysicalToPixel(yPhysical, ny)
 
 			sampledValues = map_coordinates(Z_display, [yPixels, xPixels], order=1, mode="nearest")
 
@@ -4082,52 +4114,169 @@ class SimulatorWidget(QWidget):
 
 		self.canvas.draw_idle()
 
+	def onLineProfileTableEdited(self, item):
+		row = item.row()
+		column = item.column()
+		editedText = item.text().strip()
+
+		if row < 0 or row >= len(self.line_profiles):
+			return
+
+		if column < 1 or column > 5:
+			return
+
+		profile = self.line_profiles[row]
+
+		# Retrieve the original full-precision values.
+		x1, y1 = profile["start"]
+		x2, y2 = profile["end"]
+		width = int(profile["width_pixels"])
+
+		coordinates = [x1, y1, x2, y2]
+
+		try:
+			value = float(editedText)
+
+			if not np.isfinite(value):
+				raise ValueError("Enter a finite numerical value.")
+
+			# Update only the edited coordinate.
+			if 1 <= column <= 4:
+				coordinates[column - 1] = value
+
+			# Width must be a positive integer.
+			elif column == 5:
+				if not value.is_integer() or value < 1:
+					raise ValueError(
+						"Width must be a positive integer."
+					)
+
+				if value > self.pix:
+					raise ValueError(
+						"Width cannot exceed the image pixel count."
+					)
+
+				width = int(value)
+
+			x1, y1, x2, y2 = coordinates
+
+			# Reject zero-length profiles.
+			length = np.hypot(x2 - x1, y2 - y1)
+
+			if length <= 0:
+				raise ValueError(
+					"Line length must be greater than zero."
+				)
+
+			# Check the simulation/experimental overlap.
+			bounds = self.getLinkedLineProfileBounds()
+
+			if bounds is None:
+				raise ValueError(
+					"Simulation and Experimental do not share a usable region."
+				)
+
+			xMin, xMax, yMin, yMax = bounds
+
+			for x, y in ((x1, y1), (x2, y2)):
+				if not (
+					xMin <= x <= xMax
+					and yMin <= y <= yMax
+				):
+					raise ValueError(
+						"The requested line extends outside the shared image region."
+					)
+
+		except ValueError as error:
+			# Restore the original table values.
+			self.refreshLineProfileTable()
+			self.line_profile_status_label.setText(str(error))
+			return
+
+		# Activate the edited profile before changing its geometry.
+		if self.active_line_profile_index != row:
+			self.activateLineProfile(row)
+
+		self.line_profile_width_pixels = width
+
+		# Reuse the existing geometry and synchronization pipeline.
+		self.setLineProfileGeometry(
+			(x1, y1),
+			(x2, y2)
+		)
+
+		self.updateOpenLineProfilePlot()
+		self.updateOpenLineProfileInfo()
+
+		self.canvas.draw_idle()
+
 	def refreshLineProfileTable(self):
 		if not hasattr(self, "line_profile_table"):
 			return
 
-		self.line_profile_table.setRowCount(len(self.line_profiles))
+		# prevent updates from triggering the editing handler
+		previousSignalState = self.line_profile_table.blockSignals(True)
 
-		for row, profile in enumerate(self.line_profiles):
-			x1, y1 = profile["start"]
-			x2, y2 = profile["end"]
+		try:
+			self.line_profile_table.setRowCount(len(self.line_profiles))
 
-			values = (
-				str(profile["number"]),
-				f"{x1:.3f}",
-				f"{y1:.3f}",
-				f"{x2:.3f}",
-				f"{y2:.3f}",
-				str(profile["width_pixels"])
-			)
+			for row, profile in enumerate(self.line_profiles):
+				x1, y1 = profile["start"]
+				x2, y2 = profile["end"]
 
-			for col, value in enumerate(values):
-				item = QTableWidgetItem(value)
+				values = (
+					str(profile["number"]),
+					f"{x1:.3f}",
+					f"{y1:.3f}",
+					f"{x2:.3f}",
+					f"{y2:.3f}",
+					str(profile["width_pixels"])
+				)
 
-				item.setTextAlignment(Qt.AlignCenter)
+				for col, value in enumerate(values):
+					item = QTableWidgetItem(value)
 
-				# use the profile-number cell as a color swatch
-				if col == 0:
-					color = profile.get("color")
+					item.setTextAlignment(Qt.AlignCenter)
 
-					if color is not None:
-						qColor = QColor.fromRgbF(float(color[0]), float(color[1]), float(color[2]))
+					# Only coordinates and width can be edited.
+					if col == 0:
+						item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+					else:
+						item.setFlags(item.flags() | Qt.ItemIsEditable)
 
-						item.setBackground(qColor)
+					# Use the profile-number cell as a color swatch.
+					if col == 0:
+						color = profile.get("color")
 
-						colorLuminance = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]
+						if color is not None:
+							qColor = QColor.fromRgbF(
+								float(color[0]),
+								float(color[1]),
+								float(color[2])
+							)
 
-						if colorLuminance >= 0.5:
-							item.setForeground(QColor("black"))
+							item.setBackground(qColor)
 
-						else:
-							item.setForeground(QColor("white"))
+							colorLuminance = (
+								0.2126 * color[0]
+								+ 0.7152 * color[1]
+								+ 0.0722 * color[2]
+							)
 
-						font = item.font()
-						font.setBold(True)
-						item.setFont(font)
+							if colorLuminance >= 0.5:
+								item.setForeground(QColor("black"))
+							else:
+								item.setForeground(QColor("white"))
 
-				self.line_profile_table.setItem(row, col, item)
+							font = item.font()
+							font.setBold(True)
+							item.setFont(font)
+
+					self.line_profile_table.setItem(row, col, item)
+
+		finally:
+			self.line_profile_table.blockSignals(previousSignalState)
+
 
 	def syncActiveLineProfile(self):
 		if self.line_profile_start is None:
@@ -4162,7 +4311,7 @@ class SimulatorWidget(QWidget):
 
 		if self.active_line_profile_index is None:
 			profile["number"] = self.line_profile_next_number
-			
+
 			self.line_profiles.append(profile)
 
 			self.active_line_profile_index = len(self.line_profiles) - 1
@@ -4355,21 +4504,9 @@ class SimulatorWidget(QWidget):
 			numberSamples
 		)
 
-		# convert physical coordinates from:
-		#   -L/2 ... +L/2
-		# into image-array coordinates:
-		#   0 ... N-1
-		xPixels = (
-			(xPhysical + self.L / 2)
-			/ self.L
-			* (nx - 1)
-		)
-
-		yPixels = (
-			(yPhysical + self.L / 2)
-			/ self.L
-			* (ny - 1)
-		)
+		# convert physical coordinates using actual sim sampling grid
+		xPixels = self.simulationPhysicalToPixel(xPhysical, nx)
+		yPixels = self.simulationPhysicalToPixel(yPhysical, ny)
 
 		# direction of the selected line in image-pixel coordinates
 		dxPixels = xPixels[-1] - xPixels[0]
@@ -5601,7 +5738,7 @@ class SimulatorWidget(QWidget):
 		index = self.active_line_profile_index
 
 		if index < 0 or index >= len(self.line_profiles):
-			return	
+			return
 
 		profile = self.line_profiles[index]
 
@@ -5679,7 +5816,7 @@ class SimulatorWidget(QWidget):
 		self.line_profile_start_artist = None
 		self.line_profile_end_artist = None
 
-	
+
 		if len(self.line_profiles) == 0:
 			self.line_profile_show_btn.setEnabled(False)
 			self.line_profile_delete_btn.setEnabled(False)
@@ -5708,7 +5845,7 @@ class SimulatorWidget(QWidget):
 		self.redrawExperimentalLineProfiles()
 
 		self.canvas.draw_idle()
-		
+
 
 	def clearLineProfile(self):
 
@@ -6040,7 +6177,7 @@ class SimulatorWidget(QWidget):
 		self.moire13_label.setVisible(trilayer_visible and not pair13_mixed)
 		self.moire_wavelength13_display.setVisible(trilayer_visible and not pair13_mixed)
 		self.moire13_unit.setVisible(trilayer_visible and not pair13_mixed)
-		
+
 		for row in range(6):
 			self.moire_forward_layout.setRowStretch(row, 0)
 
@@ -6155,7 +6292,7 @@ class SimulatorWidget(QWidget):
 				self.inverse_moire12_input.setText("∞")
 				self.inverse_status_label.setText("Infinite wavelength cannot be applied.")
 				return
-			
+
 			self.inverse_moire12_input.setText(f"{wavelength:.3f}")
 
 			# store the completed calculation so all pair values can be applied
@@ -6377,7 +6514,7 @@ class SimulatorWidget(QWidget):
 
 	def update_map_calc(self):
 		if (self.calc_map_btn).isChecked():
-			# Calculate the estimated time it will take to take a spectroscopy map 
+			# Calculate the estimated time it will take to take a spectroscopy map
 			self.time_map_tot = (self.tps*self.pix*self.pix) + self.time_tot # This is the total time in seconds
 
 			# Convert time in seconds to days, hours, mins:
@@ -6385,18 +6522,18 @@ class SimulatorWidget(QWidget):
 			self.remain_map = self.time_map_tot - (self.days_map*86400) # Calculate time remaining after subtracting the hours we already accounted for
 			self.hrs_map = int(self.remain_map // (60*60)) # Calculate the hours by modding by 60*60, bc 60 secs in a min, 60 min in an hour
 			self.mins_map = int(self.time_map_tot - (self.days_map*60*60*24) - (60*60*self.hrs_map)) // 60 # Calculate the number of minutes after subtracting for the days/hours we already accounted for. mod by 60  bc 60 secs in a minute,
-			## These calculations are correct, verified I got the right seconds --> days/hrs/mins from this website converter https://www.satsig.net/training/seconds-days-hours-minutes-calculator.htm 
+			## These calculations are correct, verified I got the right seconds --> days/hrs/mins from this website converter https://www.satsig.net/training/seconds-days-hours-minutes-calculator.htm
 
 			self.map_eta_label.setText("Est. time: " + str(self.days_map) + 'd' + str(self.hrs_map) + 'h' + str(self.mins_map) + 'm')
 
 		else:
 			pass
-		
+
 	def update_tps(self):
 
 
 		if self.calc_map_btn.isChecked():
-			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 					# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
 				self.tps = eval(self.tps_input.text()) #float(self.a_input.text())
 				self.tps_input.setPlaceholderText(str(self.tps))
@@ -6437,11 +6574,11 @@ class SimulatorWidget(QWidget):
 		self.lat1tabs.addTab(self.tab2a, "Strain")
 
 		self.tab3a.setToolTip("Only works for hexagonal lattices")
-		
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick lattice 1 symmetry ###
 		self.symm_label = QLabel("Symmetry:", self)
 		self.symm_label.setToolTip("Choose symmetry of first lattice")
@@ -6477,7 +6614,7 @@ class SimulatorWidget(QWidget):
 		self.tab1a.layout.addLayout(h1box)
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick lattice 1 periodicity a ###
 		self.a_param_label = QLabel("Lattice constant (nm)", self)
 		self.a_param_label.setToolTip("Periodicity of 1st lattice (spacing between atoms) or stripe modulation in nm")
@@ -6511,11 +6648,11 @@ class SimulatorWidget(QWidget):
 		self.tab1a.layout.addLayout(h2box)
 
 
-		
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick strain on lattice 1 ###
 
 		self.strain1_frame_label = QLabel("Reference framce:")
@@ -6535,7 +6672,7 @@ class SimulatorWidget(QWidget):
 		self.e11_input.setPlaceholderText(str(self.e11))
 		self.e11_input.setFixedWidth(60)
 		self.e11_label = QLabel("e<sub>11</sub>", self)
-		self.e11_SliderLabel = QLabel(str("%"), self) 
+		self.e11_SliderLabel = QLabel(str("%"), self)
 		self.e11_input.returnPressed.connect(self.update_e11)
 		self.e11_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.e11_btn.clicked.connect(self.update_e11)
@@ -6548,7 +6685,7 @@ class SimulatorWidget(QWidget):
 		self.e12_input.setPlaceholderText(str(self.e12))
 		self.e12_input.setFixedWidth(60)
 		self.e12_label = QLabel("e<sub>12</sub>", self)
-		self.e12_SliderLabel = QLabel(str("%"), self) 
+		self.e12_SliderLabel = QLabel(str("%"), self)
 		self.e12_input.returnPressed.connect(self.update_e12)
 		self.e12_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.e12_btn.clicked.connect(self.update_e12)
@@ -6561,7 +6698,7 @@ class SimulatorWidget(QWidget):
 		self.e22_input.setPlaceholderText(str(self.e22))
 		self.e22_input.setFixedWidth(60)
 		self.e22_label = QLabel("e<sub>22</sub>", self)
-		self.e22_SliderLabel = QLabel(str("%"), self) 
+		self.e22_SliderLabel = QLabel(str("%"), self)
 		self.e22_input.returnPressed.connect(self.update_e22)
 		self.e22_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.e22_btn.clicked.connect(self.update_e22)
@@ -6582,7 +6719,7 @@ class SimulatorWidget(QWidget):
 		h4box.addWidget(self.e12_input)
 		h4box.addWidget(self.e12_SliderLabel)
 		h4box.addWidget(self.e12_btn)
-		
+
 
 		h5box = QHBoxLayout(self)
 		h5box.addWidget(self.e22_label)
@@ -6591,7 +6728,7 @@ class SimulatorWidget(QWidget):
 		h5box.addWidget(self.e22_btn)
 
 
-		# Put all the strain widgets into tab2 
+		# Put all the strain widgets into tab2
 		self.tab2a.layout = QVBoxLayout(self)
 		self.tab2a.layout.addLayout(strain1_frame_box)
 		self.tab2a.layout.addWidget(self.strain1_label)
@@ -6603,12 +6740,12 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # # #
 		# ### Pick origin site for lattice 1 ###
 		self.origin1label = QLabel("Lattice site at origin")
-		
+
 		# Create radiobuttons
-		self.hollowsite1 = QRadioButton("Hollow") 
+		self.hollowsite1 = QRadioButton("Hollow")
 		self.Asite1 = QRadioButton("A-site")
 		self.Bsite1 = QRadioButton("B-site")
 
@@ -6620,7 +6757,7 @@ class SimulatorWidget(QWidget):
 		self.Asite1.setToolTip("A-atom at the origin")
 		self.Bsite1.setToolTip("B-atom at the origin")
 
-		# # Create QButtonGroup to be mutually exclusive  buttons. This is all u have to do for them to work correctly! 
+		# # Create QButtonGroup to be mutually exclusive  buttons. This is all u have to do for them to work correctly!
 		self.origin1_group = QButtonGroup(self)
 		self.origin1_group.addButton(self.hollowsite1)
 		self.origin1_group.addButton(self.Asite1)
@@ -6650,7 +6787,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick alpha1 weight of sublattice a ###
 		# self.alpha1_param_label = QLabel("Lattice constant (nm)", self)
 		# self.alpha1_param_label.setToolTip("Weight of sublattice a")
@@ -6662,7 +6799,7 @@ class SimulatorWidget(QWidget):
 		self.alpha1_input.setToolTip("Weight of sublattice A")
 		self.alpha1_input.setFixedWidth(60)
 
-		
+
 		self.alpha1_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.alpha1_btn.clicked.connect(self.update_alpha1)
 		self.alpha1_btn.setAutoDefault(False)
@@ -6676,7 +6813,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick beta1 weight of sublattice b ###
 		# self.beta1_param_label = QLabel("Lattice constant (nm)", self)
 		# self.beta1_param_label.setToolTip("Weight of sublattice B")
@@ -6688,7 +6825,7 @@ class SimulatorWidget(QWidget):
 		self.beta1_input.setToolTip("Weight of sublattice B")
 		self.beta1_input.setFixedWidth(60)
 
-		
+
 		self.beta1_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.beta1_btn.clicked.connect(self.update_beta1)
 		self.beta1_btn.setAutoDefault(False)
@@ -6705,7 +6842,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		
+
 
 		# Add honeycomb/dots button widgets to the tab 3
 		self.tab3a.layout = QVBoxLayout(self)
@@ -6716,9 +6853,9 @@ class SimulatorWidget(QWidget):
 		self.tab3a.layout.addLayout(h7box)
 		self.tab3a.layout.addLayout(h8box)
 
-		
 
-		
+
+
 
 		# Set the layouts for each tab...
 		self.tab1a.setLayout(self.tab1a.layout)
@@ -6752,8 +6889,8 @@ class SimulatorWidget(QWidget):
 		self.lat2tabs.addTab(self.tab3b, "Sublattices")
 		self.lat2tabs.addTab(self.tab2b, "Strain")
 
-			
-		# # # # # # # # # # # # # # # # # # # # 
+
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick lattice 2 symmetry ###
 		self.symm_label = QLabel("Symmetry:", self)
 		self.symm_label.setToolTip("Choose symmetry of second lattice")
@@ -6789,7 +6926,7 @@ class SimulatorWidget(QWidget):
 		self.tab1b.layout.addLayout(h1box)
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick lattice 2 periodicity b ###
 		self.b_param_label = QLabel("\nLattice constant (nm)", self)
 		self.b_label = QLabel("b:", self)
@@ -6831,7 +6968,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Twist angle ###
 		self.thetatw_title = QLabel('Twist angle \u03b8<sub>12</sub>', self)
 		self.thetatw_input = QLineEdit(self)
@@ -6865,7 +7002,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick strain on lattice 2 ###
 		self.strain2_frame_label = QLabel("Reference framce:")
 		self.strain2_frame_dropdown = QComboBox(self)
@@ -6885,7 +7022,7 @@ class SimulatorWidget(QWidget):
 		self.d11_input.setFixedWidth(60) # Shorten the width of the text box
 		self.d11_label = QLabel("d<sub>11</sub>", self)
 
-		self.d11_SliderLabel = QLabel(str("%"), self) 
+		self.d11_SliderLabel = QLabel(str("%"), self)
 
 		self.d11_input.returnPressed.connect(self.update_d11)
 		self.d11_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
@@ -6900,7 +7037,7 @@ class SimulatorWidget(QWidget):
 		self.d12_input.setFixedWidth(60)
 		self.d12_label = QLabel("d<sub>12</sub>", self)
 
-		self.d12_SliderLabel = QLabel(str("%"), self) 
+		self.d12_SliderLabel = QLabel(str("%"), self)
 
 		self.d12_input.returnPressed.connect(self.update_d12)
 		self.d12_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
@@ -6915,7 +7052,7 @@ class SimulatorWidget(QWidget):
 		self.d22_input.setFixedWidth(60)
 		self.d22_label = QLabel("d<sub>22</sub>", self)
 
-		self.d22_SliderLabel = QLabel(str("%"), self) 
+		self.d22_SliderLabel = QLabel(str("%"), self)
 
 		self.d22_input.returnPressed.connect(self.update_d22)
 		self.d22_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
@@ -6937,7 +7074,7 @@ class SimulatorWidget(QWidget):
 		h4box.addWidget(self.d12_input)
 		h4box.addWidget(self.d12_SliderLabel)
 		h4box.addWidget(self.d12_btn)
-		
+
 
 		h5box = QHBoxLayout(self)
 		h5box.addWidget(self.d22_label)
@@ -6947,7 +7084,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# Put all the strain widgets into tab2b 
+		# Put all the strain widgets into tab2b
 		self.tab2b.layout = QVBoxLayout(self)
 		self.tab2b.layout.addLayout(strain2_frame_box)
 		self.tab2b.layout.addWidget(self.strain2_label)
@@ -6958,7 +7095,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # # #
 		# ### Pick origin site for lattice 2 ###
 		self.origin2label = QLabel("Lattice site at origin")
 		# Create radiobuttons
@@ -6973,9 +7110,9 @@ class SimulatorWidget(QWidget):
 		self.hollowsite2.setToolTip("No atom at the origin")
 		self.Asite2.setToolTip("A-atom at the origin")
 		self.Bsite2.setToolTip("B-atom at the origin")
-		
 
-		# # Create QButtonGroup to be mutually exclusive  buttons. This is all u have to do for them to work correctly! 
+
+		# # Create QButtonGroup to be mutually exclusive  buttons. This is all u have to do for them to work correctly!
 		self.origin2_group = QButtonGroup(self)
 		self.origin2_group.addButton(self.hollowsite2)
 		self.origin2_group.addButton(self.Asite2)
@@ -6996,7 +7133,7 @@ class SimulatorWidget(QWidget):
 		self.sublattices_label.setToolTip("Only works if hexagonal symmetry is selected.\nHoneycomb lattice: \u03b1 = \u03b2 \nTriangular lattice: \u03b1 = 1, \u03b2 = 0")
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick alpha2 weight of sublattice a ###
 		# self.alpha1_param_label = QLabel("Lattice constant (nm)", self)
 		# self.alpha1_param_label.setToolTip("Weight of sublattice a")
@@ -7008,7 +7145,7 @@ class SimulatorWidget(QWidget):
 		self.alpha2_input.setToolTip("Weight of sublattice A")
 		self.alpha2_input.setFixedWidth(60)
 
-		
+
 		self.alpha2_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.alpha2_btn.clicked.connect(self.update_alpha2)
 		self.alpha2_btn.setAutoDefault(False)
@@ -7022,7 +7159,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick beta2 weight of sublattice b ###
 		# self.beta1_param_label = QLabel("Lattice constant (nm)", self)
 		# self.beta1_param_label.setToolTip("Weight of sublattice B")
@@ -7034,7 +7171,7 @@ class SimulatorWidget(QWidget):
 		self.beta2_input.setToolTip("Weight of sublattice B")
 		self.beta2_input.setFixedWidth(60)
 
-		
+
 		self.beta2_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.beta2_btn.clicked.connect(self.update_beta2)
 		self.beta2_btn.setAutoDefault(False)
@@ -7093,7 +7230,7 @@ class SimulatorWidget(QWidget):
 		self.lat3tabs.addTab(self.tab2c, "Strain")
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick lattice 3 symmetry ###
 		self.symm_label = QLabel("Symmetry:", self)
 		self.symm_label.setToolTip("Choose symmetry of third lattice")
@@ -7129,7 +7266,7 @@ class SimulatorWidget(QWidget):
 		self.tab1c.layout.addLayout(h1box)
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick lattice 3 periodicity a3 ###
 		self.c_param_label = QLabel("\nLattice constant (nm)", self)
 		self.c_label = QLabel("c:", self)
@@ -7172,10 +7309,10 @@ class SimulatorWidget(QWidget):
 
 
 
-		
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+
+		# # # # # # # # # # # # # # # # # # # #
 		### Twist angle ###
 		self.thetatw2_title = QLabel('Twist angle \u03b8<sub>23</sub>', self)
 		self.thetatw2_input = QLineEdit(self)
@@ -7211,7 +7348,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # # #
 		### Pick strain on lattice 3 ###
 		self.strain3_frame_label = QLabel("Reference framce:")
 		self.strain3_frame_dropdown = QComboBox(self)
@@ -7232,7 +7369,7 @@ class SimulatorWidget(QWidget):
 		self.f11_input.setFixedWidth(60) # Shorten the width of the text box
 		self.f11_label = QLabel("f<sub>11</sub>", self)
 
-		self.f11_SliderLabel = QLabel(str("%"), self) 
+		self.f11_SliderLabel = QLabel(str("%"), self)
 
 		self.f11_input.returnPressed.connect(self.update_f11)
 		self.f11_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
@@ -7247,7 +7384,7 @@ class SimulatorWidget(QWidget):
 		self.f12_input.setFixedWidth(60)
 		self.f12_label = QLabel("f<sub>12</sub>", self)
 
-		self.f12_SliderLabel = QLabel(str("%"), self) 
+		self.f12_SliderLabel = QLabel(str("%"), self)
 
 		self.f12_input.returnPressed.connect(self.update_f12)
 		self.f12_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
@@ -7261,7 +7398,7 @@ class SimulatorWidget(QWidget):
 		self.f22_input.setPlaceholderText(str(self.f22))
 		self.f22_input.setFixedWidth(60)
 		self.f22_label = QLabel("f<sub>22</sub>", self)
-		self.f22_SliderLabel = QLabel(str("%"), self) 
+		self.f22_SliderLabel = QLabel(str("%"), self)
 		self.f22_input.returnPressed.connect(self.update_f22)
 		self.f22_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.f22_btn.clicked.connect(self.update_f22)
@@ -7282,7 +7419,7 @@ class SimulatorWidget(QWidget):
 		h4box.addWidget(self.f12_input)
 		h4box.addWidget(self.f12_SliderLabel)
 		h4box.addWidget(self.f12_btn)
-		
+
 
 		h5box = QHBoxLayout(self)
 		h5box.addWidget(self.f22_label)
@@ -7291,7 +7428,7 @@ class SimulatorWidget(QWidget):
 		h5box.addWidget(self.f22_btn)
 
 
-		# Put all the strain widgets into tab2b 
+		# Put all the strain widgets into tab2b
 		self.tab2c.layout = QVBoxLayout(self)
 		self.tab2c.layout.addLayout(strain3_frame_box)
 		self.tab2c.layout.addWidget(self.strain3_label)
@@ -7302,7 +7439,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # # #
 		# ### Pick origin site for lattice 3 ###
 		self.origin3label = QLabel("Lattice site at origin")
 		# Create radiobuttons
@@ -7317,9 +7454,9 @@ class SimulatorWidget(QWidget):
 		self.hollowsite3.setToolTip("No atom at the origin")
 		self.Asite3.setToolTip("A-atom at the origin")
 		self.Bsite3.setToolTip("B-atom at the origin")
-		
 
-		# # Create QButtonGroup to be mutually exclusive  buttons. This is all u have to do for them to work correctly! 
+
+		# # Create QButtonGroup to be mutually exclusive  buttons. This is all u have to do for them to work correctly!
 		self.origin3_group = QButtonGroup(self)
 		self.origin3_group.addButton(self.hollowsite3)
 		self.origin3_group.addButton(self.Asite3)
@@ -7339,11 +7476,11 @@ class SimulatorWidget(QWidget):
 		self.sublattices_label = QLabel("\n\nWeight of sublattices")
 		self.sublattices_label.setToolTip("Only works if hexagonal symmetry is selected.\nHoneycomb lattice: \u03b1 = \u03b2 \nTriangular lattice: \u03b1 = 1, \u03b2 = 0")
 
-	
+
 
 		self.sublattices_label1 = QLabel("Pick strength of sublattices (Z = A + B)")
 		self.sublattices_label2 = QLabel("Honeycomb lattice: \u03b1 = \u03b2 \nTriangular lattice: \u03b1 = 1, \u03b2 = 0")
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick alpha3 weight of sublattice a ###
 		# self.alpha1_param_label = QLabel("Lattice constant (nm)", self)
 		# self.alpha1_param_label.setToolTip("Weight of sublattice a")
@@ -7355,7 +7492,7 @@ class SimulatorWidget(QWidget):
 		self.alpha3_input.setToolTip("Weight of sublattice A")
 		self.alpha3_input.setFixedWidth(60)
 
-		
+
 		self.alpha3_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.alpha3_btn.clicked.connect(self.update_alpha3)
 		self.alpha3_btn.setAutoDefault(False)
@@ -7369,7 +7506,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		# # # # # # # # # # # # # # # # # # # # 
+		# # # # # # # # # # # # # # # # # # # #
 		### Pick beta1 weight of sublattice b ###
 		# self.beta1_param_label = QLabel("Lattice constant (nm)", self)
 		# self.beta1_param_label.setToolTip("Weight of sublattice B")
@@ -7381,7 +7518,7 @@ class SimulatorWidget(QWidget):
 		self.beta3_input.setToolTip("Weight of sublattice B")
 		self.beta3_input.setFixedWidth(60)
 
-		
+
 		self.beta3_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.beta3_btn.clicked.connect(self.update_beta3)
 		self.beta3_btn.setAutoDefault(False)
@@ -7398,7 +7535,7 @@ class SimulatorWidget(QWidget):
 
 
 
-		
+
 
 		# Add honeycomb/dots button widgets to the tab 3
 		self.tab3c.layout = QVBoxLayout(self)
@@ -7444,7 +7581,7 @@ class SimulatorWidget(QWidget):
 		 # Will update lattice1 depending on which is clicked
 		self.updateMoireCalcDisplays()
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 		self.updateHarryCounter()
 
 
@@ -7460,7 +7597,7 @@ class SimulatorWidget(QWidget):
 		 # Will update lattice2 depending on which is clicked
 		self.updateMoireCalcDisplays()
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 		self.updateHarryCounter()
 
 	def updateLattice3(self):
@@ -7475,14 +7612,14 @@ class SimulatorWidget(QWidget):
 		 # Will update lattice3 depending on which is clicked
 		self.updateMoireCalcDisplays()
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 		self.updateHarryCounter()
 
 	def update_a(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
 			self.a = eval(self.a_input.text()) #float(self.a_input.text())
-			self.a_nm_Label.setText('nm') 
+			self.a_nm_Label.setText('nm')
 			self.a_input.setPlaceholderText(str(self.a))
 			self.updateMoireCalcDisplays()
 			self.plotAtoms()
@@ -7499,9 +7636,9 @@ class SimulatorWidget(QWidget):
 			self.a_error.setIcon(QMessageBox.Warning)
 			self.a_error.setStandardButtons(QMessageBox.Retry)
 			x = self.a_error.exec()
-					
+
 	def update_b(self):
-		try: 
+		try:
 			self.b = eval(self.b_input.text())
 			self.b_nm_Label.setText('nm')
 			self.b_input.setPlaceholderText(str(self.b))
@@ -7519,12 +7656,12 @@ class SimulatorWidget(QWidget):
 			x = self.b_error.exec()
 
 	def update_c(self):
-		try: 
+		try:
 			self.c = eval(self.c_input.text())
 			self.c_nm_Label.setText('nm')
 			self.c_input.setPlaceholderText(str(self.c))
 			self.updateMoireCalcDisplays()
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7560,7 +7697,7 @@ class SimulatorWidget(QWidget):
 			self.thetatwLabel.adjustSize()
 			self.thetatw2_input.setPlaceholderText(str(self.theta_tw2))
 			self.updateMoireCalcDisplays()
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7616,11 +7753,11 @@ class SimulatorWidget(QWidget):
 		self.updateHarryCounter()
 
 	def update_e11(self):
-		try: 
+		try:
 			self.e11 = eval(self.e11_input.text())
 			self.e11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.e11_input.setPlaceholderText(str(self.e11))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7650,7 +7787,7 @@ class SimulatorWidget(QWidget):
 			x = self.e12_error.exec()
 
 	def update_e22(self):
-		try: 
+		try:
 			self.e22 = eval(self.e22_input.text())
 			self.e22_input.setPlaceholderText(str(self.e22))
 			self.e22 /= 100 # Divide by 100 to scale the strain down to percent
@@ -7671,7 +7808,7 @@ class SimulatorWidget(QWidget):
 			self.d11 = eval(self.d11_input.text())
 			self.d11_input.setPlaceholderText(str(self.d11))
 			self.d11 /= 100 # Divide by 100 to scale the strain down to percent
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7688,7 +7825,7 @@ class SimulatorWidget(QWidget):
 			self.d12 = eval(self.d12_input.text())
 			self.d12_input.setPlaceholderText(str(self.d12))
 			self.d12 /= 100 # Divide by 100 to scale the strain down to percent
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7705,7 +7842,7 @@ class SimulatorWidget(QWidget):
 			self.d22 = eval(self.d22_input.text())
 			self.d22_input.setPlaceholderText(str(self.d22))
 			self.d22 /= 100 # Divide by 100 to scale the strain down to percent
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7716,13 +7853,13 @@ class SimulatorWidget(QWidget):
 			self.d22_error.setIcon(QMessageBox.Warning)
 			self.d22_error.setStandardButtons(QMessageBox.Retry)
 			x = self.d22_error.exec()
-	
+
 	def update_f11(self):
 		try:
 			self.f11 = eval(self.f11_input.text())
 			self.f11_input.setPlaceholderText(str(self.f11))
 			self.f11 /= 100 # Divide by 100 to scale the strain down to percent
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7739,7 +7876,7 @@ class SimulatorWidget(QWidget):
 			self.f12 = eval(self.f12_input.text())
 			self.f12_input.setPlaceholderText(str(self.f12))
 			self.f12 /= 100 # Divide by 100 to scale the strain down to percent
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7756,7 +7893,7 @@ class SimulatorWidget(QWidget):
 			self.f22 = eval(self.f22_input.text())
 			self.f22_input.setPlaceholderText(str(self.f22))
 			self.f22 /= 100 # Divide by 100 to scale the strain down to percent
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7777,8 +7914,8 @@ class SimulatorWidget(QWidget):
 				self.origin1 = 'A-site'
 			elif radio_btn.text() == "B-site":
 				self.origin1 = "B-site"
-		self.plotAtoms() 
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+		self.plotAtoms()
+		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 		self.updateHarryCounter()
 
 	def updateOrigin2(self):
@@ -7791,8 +7928,8 @@ class SimulatorWidget(QWidget):
 			elif radio_btn.text() == "B-site":
 				self.origin2 = "B-site"
 
-		self.plotAtoms() 
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+		self.plotAtoms()
+		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 		self.updateHarryCounter()
 
 	def updateOrigin3(self):
@@ -7805,15 +7942,15 @@ class SimulatorWidget(QWidget):
 			elif radio_btn.text() == "B-site":
 				self.origin3 = "B-site"
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn 
+		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
 		self.updateHarryCounter()
 
 	def update_alpha1(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.alpha1 = eval(self.alpha1_input.text()) 
+			self.alpha1 = eval(self.alpha1_input.text())
 			self.alpha1_input.setPlaceholderText(str(self.alpha1))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7829,11 +7966,11 @@ class SimulatorWidget(QWidget):
 			x = self.alpha1_error.exec()
 
 	def update_beta1(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.beta1 = eval(self.beta1_input.text()) 
+			self.beta1 = eval(self.beta1_input.text())
 			self.beta1_input.setPlaceholderText(str(self.beta1))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7849,11 +7986,11 @@ class SimulatorWidget(QWidget):
 			x = self.beta1_error.exec()
 
 	def update_alpha2(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.alpha2 = eval(self.alpha2_input.text()) 
+			self.alpha2 = eval(self.alpha2_input.text())
 			self.alpha2_input.setPlaceholderText(str(self.alpha2))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7869,11 +8006,11 @@ class SimulatorWidget(QWidget):
 			x = self.alpha2_error.exec()
 
 	def update_beta2(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.beta2 = eval(self.beta2_input.text()) 
+			self.beta2 = eval(self.beta2_input.text())
 			self.beta2_input.setPlaceholderText(str(self.beta2))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7889,11 +8026,11 @@ class SimulatorWidget(QWidget):
 			x = self.beta2_error.exec()
 
 	def update_alpha3(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.alpha3 = eval(self.alpha3_input.text()) 
+			self.alpha3 = eval(self.alpha3_input.text())
 			self.alpha3_input.setPlaceholderText(str(self.alpha3))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7909,11 +8046,11 @@ class SimulatorWidget(QWidget):
 			x = self.alpha3_error.exec()
 
 	def update_beta3(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.beta3 = eval(self.beta3_input.text()) 
+			self.beta3 = eval(self.beta3_input.text())
 			self.beta3_input.setPlaceholderText(str(self.beta3))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7929,11 +8066,11 @@ class SimulatorWidget(QWidget):
 			x = self.beta3_error.exec()
 
 	def update_eta(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.eta = eval(self.eta_input.text()) 
+			self.eta = eval(self.eta_input.text())
 			self.eta_input.setPlaceholderText(str(self.eta))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -7949,11 +8086,11 @@ class SimulatorWidget(QWidget):
 			x = self.eta_error.exec()
 
 	def update_xi(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.xi = eval(self.xi_input.text()) 
+			self.xi = eval(self.xi_input.text())
 			self.xi_input.setPlaceholderText(str(self.xi))
-			self.plotAtoms() 
+			self.plotAtoms()
 			self.harry_counter += 1
 			self.updateHarryCounter()
 		except:
@@ -8085,7 +8222,7 @@ class SimulatorWidget(QWidget):
 		# Add a dropdown list to choose colormap to use for plotting the REAL SPACE image
 		self.dropdownColormap_RS = QComboBox(self)
 		self.dropdownColormap_RS.addItems(self.colormapList)
-		self.dropdownColormap_RS.setCurrentText(self.colormap_RS) 
+		self.dropdownColormap_RS.setCurrentText(self.colormap_RS)
 
 		# This is/updates the label/text to the chosen text from the dropdown/combo list
 		self.colormapLabel_RS= QLabel("Image: ", self) # idk what this actually is for
@@ -8143,7 +8280,7 @@ class SimulatorWidget(QWidget):
 		self.vmax_fft_input.setToolTip("Max value for FFT")
 		# self.cmax_fft_input.setFixedWidth(60)
 
-		
+
 		self.vmax_fft_btn = QPushButton("Go", self) # Create a QPushButton so users can press enter and/or click this button to update! connect to the same update function!
 		self.vmax_fft_btn.clicked.connect(self.update_vmax_fft)
 		self.vmax_fft_btn.setAutoDefault(False)
@@ -8184,11 +8321,11 @@ class SimulatorWidget(QWidget):
 
 	def update_vmax_fft(self):
 
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.vmax_fft = eval(self.vmax_fft_input.text()) 
+			self.vmax_fft = eval(self.vmax_fft_input.text())
 			self.vmax_fft_input.setPlaceholderText(str(self.vmax_fft))
-			self.plotAtoms() 
+			self.plotAtoms()
 
 			if self.experimental_data is not None:
 				self.updateExperimentalPlot()
@@ -8246,7 +8383,7 @@ class SimulatorWidget(QWidget):
 			self.Z, self.fftZ = moirelattice(self.pix, self.L, self.a, self.b, self.c, self.moireBtn, self.modeBtn, self.lattice1, self.lattice2, self.lattice3, self.theta_im, self.theta_tw, self.theta_tw2, self.e11, self.e12, self.e22, self.d11, self.d12, self.d22, self.f11, self.f12, self.f22, self.alpha1, self.beta1, self.alpha2, self.beta2, self.alpha3, self.beta3, self.eta, self.xi, self.origin1, self.origin2, self.origin3, self.filter_bool, self.sigma, self.center, self.strain1_frame, self.strain2_frame, self.strain3_frame)
 
 		# if moire btn is clicked no, only plot a single lattice using the lattice1 parameters. all lattice2 inputs are ignored
-		else: # if moirebtn is clicked to SINGLE layer, just run hexatoms/squareatoms/stripes, 
+		else: # if moirebtn is clicked to SINGLE layer, just run hexatoms/squareatoms/stripes,
 			if self.lattice1 == 'Hexagonal':
 				self.Z, self.fftZ = hexatoms(self.pix, self.L, self.a, self.theta_im, self.e11, self.e12, self.e22, self.alpha1, self.beta1, self.origin1, self.center, self.strain1_frame)
 			elif self.lattice1 == 'Square':
@@ -8257,7 +8394,7 @@ class SimulatorWidget(QWidget):
 			# Normalize the FFTs to be between 0-1 (bc hexatoms only normalizes Z, moirelattice is what normalizes fftZ, but if you chose single lattice, moirelattice code isnt run. so need to normalize the FFT here)
 			self.fftZ = mat2gray(self.fftZ)
 
-		
+
 		self.Z_ideal = self.Z.copy()
 
 		self.Z = self.applyRawDrift(self.Z_ideal)
@@ -8310,7 +8447,7 @@ class SimulatorWidget(QWidget):
 			self.ax_fft.xaxis.set_tick_params(width=0.5)
 			self.ax_fft.yaxis.set_tick_params(width=0.5)
 
-			# plt.tight_layout(pad=0.5,w_pad = 1,h_pad=1) # nothing workd :( 
+			# plt.tight_layout(pad=0.5,w_pad = 1,h_pad=1) # nothing workd :(
 
 			for axis in ['top','bottom','left','right']:
 				self.ax_real.spines[axis].set_linewidth(0.5)
@@ -8324,7 +8461,7 @@ class SimulatorWidget(QWidget):
 		# choose which real space image to display
 		Z_display = self.getFFTFilteredImage()
 
-		self.real_space_plot = self.ax_real.imshow(Z_display, cmap = self.colormap_RS, extent=[-self.L/2,self.L/2,-self.L/2,self.L/2], origin = "lower")
+		self.real_space_plot = self.ax_real.imshow(Z_display, cmap = self.colormap_RS, extent=self.getSimulationExtent(), origin = "lower")
 		self.ax_real.set_xticks([])
 		self.ax_real.set_yticks([])
 		self.ax_real.set_title('Real space image')
@@ -8351,13 +8488,13 @@ class SimulatorWidget(QWidget):
 		from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
 		import matplotlib.font_manager as fm
 		# fontprops = fm.FontProperties(size=12)
-		scalebar_Z = AnchoredSizeBar(self.ax_real.transData, np.ceil(self.L/10 *2)/2, str(np.ceil(self.L/10 *2)/2) + ' nm', 
+		scalebar_Z = AnchoredSizeBar(self.ax_real.transData, np.ceil(self.L/10 *2)/2, str(np.ceil(self.L/10 *2)/2) + ' nm',
 					     'lower right', pad=0.5, sep=5, borderpad=0.5, frameon=True, color='black', label_top=True)
 
 		self.ax_real.add_artist(scalebar_Z)
 
 		# Plot FFT of original image
-		
+
 		# Calculate min/max extent of k-space using simulation sampling interval, L/(N-1)
 		dx = self.L / (self.pix - 1)
 
@@ -8368,7 +8505,7 @@ class SimulatorWidget(QWidget):
 		#imshow expects pixel boundaries rather than bin centers
 		extL = 2 * np.pi * np.min(self.freq) - dk / 2
 		extR = 2 * np.pi * np.max(self.freq) + dk / 2
-		
+
 		# # Below is an explicit calculation to see how Numpy sorts the frequencies for even/odd N pixels
 		# if self.pix%2==0:
 		# 	extL = -self.pix*np.pi/self.L
@@ -8376,7 +8513,7 @@ class SimulatorWidget(QWidget):
 		# else:
 		# 	extL = -(self.pix-1)*np.pi/self.L
 		# 	extR = (self.pix-1)*np.pi/self.L
-		
+
 
 		if self.comparison_mode:
 			# none + linear reproduces the original FFT exactly
@@ -8419,9 +8556,9 @@ class SimulatorWidget(QWidget):
 				extent=[extL, extR, extL, extR],
 				vmax=self.vmax_fft,
 				origin="lower"
-			)	
+			)
 		self.ax_fft.set_xlabel('$k_x$ (nm⁻¹)')
-		self.ax_fft.set_ylabel('$k_y$ (nm⁻¹)')#20) 
+		self.ax_fft.set_ylabel('$k_y$ (nm⁻¹)')#20)
 		self.ax_fft.set_title('FFT')
 		self.ax_fft.grid(False)
 
@@ -8433,7 +8570,7 @@ class SimulatorWidget(QWidget):
 			sigma_k = 1/self.sigma_real # The width of gaussian in k-space
 			circ_k = plt.Circle((0,0),sigma_k*np.sqrt(2*np.log(2)),fill=False,color='red')
 			self.ax_fft.add_artist(circ_k)
-		
+
 		# Fix to correct for issue with Matplotlib version 3.5.x creating large fonts, thick lines, etc
 		import matplotlib as mpl
 		mpl_ver = mpl.__version__.split('.')
@@ -8463,7 +8600,7 @@ class SimulatorWidget(QWidget):
 			self.ax_fft.yaxis.set_tick_params(width=0.5)
 			self.cb_r.ax.tick_params(width=0.5)
 			self.cb_k.ax.tick_params(width=0.5)
-			# plt.tight_layout(pad=0.5,w_pad = 1,h_pad=1) # nothing workd :( 
+			# plt.tight_layout(pad=0.5,w_pad = 1,h_pad=1) # nothing workd :(
 
 			for axis in ['top','bottom','left','right']:
 				self.ax_real.spines[axis].set_linewidth(0.5)
@@ -8489,7 +8626,7 @@ class SimulatorWidget(QWidget):
 	def initSaveButton(self):
 		groupBox = QGroupBox("Save files")
 		groupBox.setToolTip("Creates a new folder and saves the real space image array as a .txt file,\na new .txt file with the input parameters\nand .png files of each image")
-		
+
 		# # Add Qline Edit to enter file name
 		# self.saveFileName = QLineEdit(self)
 		# self.saveFileName.returnPressed.connect(self.updateSaveButton) # Connect this intput dialog whenever the enter/return button is pressed
@@ -8507,8 +8644,8 @@ class SimulatorWidget(QWidget):
 		self.import_btn = QPushButton("Import settings", self)
 		self.import_btn.clicked.connect(self.importSettings)
 		self.import_btn.setAutoDefault(False)
-		
-		
+
+
 
 
 		vlayout = QVBoxLayout()
@@ -8627,7 +8764,7 @@ class SimulatorWidget(QWidget):
 			# parsing helpers
 			def parse_text(value):
 				return value.strip()
-			
+
 			def parse_first_float(value):
 				return float(value.strip()[0])
 
@@ -8754,7 +8891,7 @@ class SimulatorWidget(QWidget):
 					"Hollow": hollow_button,
 					"A-site": a_button,
 					"B-site": b_button
-				}				
+				}
 
 				if value not in buttons:
 					raise ValueError("unsupported origin: " + value)
@@ -8905,9 +9042,9 @@ class SimulatorWidget(QWidget):
 	def updateSaveButton(self):
 		# The line below opens the file directory so you can choose where to save the files...
 		# from https://www.tutorialexample.com/an-introduce-to-pyqt-qfiledialog-get-directory-path-with-examples-pyqt-tutorial/
-		# & https://www.tutorialexample.com/an-introduce-to-pyqt-button-bind-click-event-with-examples-pyqt-tutorial/ 
+		# & https://www.tutorialexample.com/an-introduce-to-pyqt-button-bind-click-event-with-examples-pyqt-tutorial/
 		# & https://pythonspot.com/pyqt5-file-dialog/
-		# self.dir_path = QFileDialog.getExistingDirectory(self, "Choose Directory", os.getcwd()) # This just opens the directory files. this seems like its more for opening/selecting a certain file rather than saving it 
+		# self.dir_path = QFileDialog.getExistingDirectory(self, "Choose Directory", os.getcwd()) # This just opens the directory files. this seems like its more for opening/selecting a certain file rather than saving it
 		self.saveFileName = QFileDialog.getSaveFileName(self, "Save file as...",os.getcwd())  # This returns a 2 item tuple, and the first item is the path directory w/the file name so save the files here
 		# Use try/except because the gui would crash if i opened the file dialog to save a file, then pressed cancel
 
@@ -8917,15 +9054,15 @@ class SimulatorWidget(QWidget):
 		try:
 			self.filePath=self.saveFileName[0] # This includes the full path... has form: ~/users/Desktop/folder/filename
 			self.fileName = os.path.basename(self.filePath)
-															
+
 
 			# Check whether the specified path exists or not. from https://appdividend.com/2021/07/03/how-to-create-directory-if-not-exist-in-python/
 			isExist = os.path.exists(self.filePath)
 			if not isExist:
-				# Create a new directory because it does not exist 
+				# Create a new directory because it does not exist
 				os.makedirs(self.filePath) # of the form ~/users/Desktop/filename (file name has no extension!)
 
-		
+
 			# Save lattice & FFT figure as png's in the created folder:
 			# plt.savefig(self.fileName+'.png')
 			if self.modeBtn == 'Log':
@@ -8933,7 +9070,7 @@ class SimulatorWidget(QWidget):
 			else:
 				mplimg.imsave(self.filePath + '/' + self.fileName+'.png', self.Z, cmap = self.colormap_RS, vmin = 0.0, vmax = 1.0)
 			mplimg.imsave(self.filePath + '/' + self.fileName+'_FFT.png', self.fftZ, cmap = self.colormap_FFT, vmin = 0.0, vmax = self.vmax_fft)
-			
+
 			# Save atoms array as txt file in the created folder
 			np.savetxt(self.filePath + '/' + self.fileName +'.txt', self.Z)
 
@@ -9367,7 +9504,7 @@ class SimulatorWidget(QWidget):
 
 	def applyFFTPreciseDimensions(self):
 		"""
-		apply exact width and height to the most recent FFT selection 
+		apply exact width and height to the most recent FFT selection
 		"""
 		try:
 			width = eval(self.fft_width_input.text())
@@ -9877,7 +10014,7 @@ class SimulatorWidget(QWidget):
 		if self.fft_main_preview is not None:
 			self.fft_main_preview.remove()
 			self.fft_main_preview = None
-			
+
 		if self.fft_mirror_preview is not None:
 			self.fft_mirror_preview.remove()
 			self.fft_mirror_preview = None
@@ -10048,7 +10185,7 @@ class SimulatorWidget(QWidget):
 		if hasattr(self, "experimental_canvas"):
 			self.experimental_canvas.draw_idle()
 
-			
+
 
 	def onFFTSelect(self, eclick, erelease):
 		"""
@@ -10549,11 +10686,11 @@ class SimulatorWidget(QWidget):
 
 		if len(self.fft_selections) == 0:
 			self.fft_original_btn.setChecked(True)
-	
+
 
 	def updateSigma(self):
 		if self.filter_btn.isChecked():
-			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9' 
+			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
 				if self.sigma_input.text() == '':
 					self.sigma = 0
@@ -10643,7 +10780,7 @@ class SimulatorWidget(QWidget):
 				self.filter_bool = False
 				self.experimental_lowpass_enabled = False
 				self.experimental_lowpass_sigma_nm = 0.0
-				
+
 		else:
 			self.filter_bool = False
 
@@ -10680,8 +10817,8 @@ class SimulatorWidget(QWidget):
 		self.url = 'https://open.spotify.com/album/5r36AJ6VOJtp00oxSkBZ5h?si=RVB4b2eNR6iBZH4vQln6rQ'
 		webbrowser.open(self.url)
 
-	
-	def updateHarryCounter(self): # Open harry spotify link after every 250 changes a user makes :) 
+
+	def updateHarryCounter(self): # Open harry spotify link after every 250 changes a user makes :)
 		if self.harry_counter % 250 == 0:
 			return
 
@@ -10690,7 +10827,7 @@ class SimulatorWidget(QWidget):
 			# self.harry_window.setInformativeText("Music recommendation courtesy of asariprado@physics.ucla.edu")
 			# self.harry_window.setIcon(QMessageBox.Information)
 			# self.harry_window.setStandardButtons(QMessageBox.Open | QMessageBox.Cancel)
-			# x = self.harry_window.exec()			
+			# x = self.harry_window.exec()
 
 			# if x == 8192: # 8192 is the code corresponding to the 'Open' button being clicked
 			# 	self.url = 'https://open.spotify.com/album/5r36AJ6VOJtp00oxSkBZ5h?si=RVB4b2eNR6iBZH4vQln6rQ'
