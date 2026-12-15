@@ -5,6 +5,16 @@ Simulates scanning probe microscopy (SPM) images. Please read our preprint descr
 
 (Formerly named: SPM Simulator, Atom Simulator)
 
+## Features
+
+- Single-, bi- and trilayer simulations of triangular/hexagonal (including honeycomb), square, and one-dimensional stripe structures
+- Local and global homogeneous strain, relative lattice rotation, and simulated STM scan drift
+- Forward and inverse moiré calculations
+- Gaussian low-pass filtering and selective 2D FFT filtering
+- Import, processing, and side-by-side comparison of experimental STM data
+- Interactive line profiles with adjustable averaging width and CSV export
+- SPM image and spectroscopy map time estimators, simulation image export, and settings import
+
 
 ![image](https://github.com/user-attachments/assets/a84ece07-8a82-46be-b27d-05cc498e37b8)
 
@@ -22,7 +32,7 @@ Simulates scanning probe microscopy (SPM) images. Please read our preprint descr
 
 PyAtoms is compatible with both PyQt5 and PyQt6 through QtPy. PyQt6 is installed by default when PyAtoms is installed using pip.
 
-## Installation instructions - macOS and WIndows
+## Installation instructions - macOS and Windows
 
 ### Install with pip
 
@@ -30,6 +40,12 @@ PyAtoms can be installed using pip:
 
 ```bash
 pip install pyatoms-spm
+```
+
+To update an existing pip installation:
+
+```bash
+pip install --upgrade pyatoms-spm
 ```
 
 After installation, launch PyAtoms by typing:
@@ -60,7 +76,7 @@ PyAtoms can also be run directly from the source code.
     cd %USERPROFILE%\Downloads\PyAtoms-main
     ```
 
-    **Wndows PowerShell:**
+    **Windows PowerShell:**
 
     ```powershell
     cd "$HOME\Downloads\PyAtoms-main"
@@ -94,17 +110,12 @@ PyAtoms can also be run directly from the source code.
     python -m pyatoms.PyAtoms_GUI
     ```
 
-PyAtoms is compatile with both PyQt5 and PyQt6 through QtPy.
+## Known issues and compatibility
 
-## Known issues
+- PyQt5 and PyQt6 are supported through QtPy (since 02-Sep-2026). PyQt6 is installed by default when installing PyAtoms through pip.
+- The standalone Windows and macOS installers have not yet been updated for v2.1.3. Use the pip or source installation instructions above.
 
-02-Sep-2026: Pyatoms is compatile with both PyQt5 and PyQt6 through QtPy. PyQt6 is installed by default when installing PyAtoms through pip.
-
-06-Nov-2025: PyAtoms is currently **not** compatible with PyQt 6. Still compatible with latest PyQt5 (5.15.11)
-
-28-Oct-2024: No known issues. Works correctly with latest version of Matplotlib (3.9.2)
-
-### For windows users:
+### For Windows users:
 - Make sure python is installed and that its path is set in your environment
 - To check if it is, open the command line and type
     ```
@@ -114,13 +125,12 @@ PyAtoms is compatile with both PyQt5 and PyQt6 through QtPy.
 
 For any other issues or crash reports, suggestions, contact gutierrez@physics.ucla.edu
 
-##
-## How to use 
+## How to use
 
-![Screenshot 2024-12-17 at 8 42 59 PM](https://github.com/user-attachments/assets/12c27ad4-588d-4e15-a0f3-f4582a5a200e)
+![PyAtoms v2.1.3 GUI](https://github.com/user-attachments/assets/08da5418-e99f-4ae0-8223-04b6752f2472)
 
 
-Note that all fields accept typical mathematical operations in python and NumPy such as `+` `-` `*` `/` `sqrt` `log` and all valid NumPy functions `func` can be called via `np.func()`. 
+Note that many simulation parameter fields accept typical mathematical operations in Python and NumPy such as `+` `-` `*` `/` `sqrt` and `log`, and NumPy functions `func` can be called via `np.func()`. Only enter trusted expressions. The screenshots below may show earlier versions of the interface.
 
 1. **Number of lattices** (moiré, CDW, superlattice) and **Moiré model** (Simple, Log)
     - Choose to simulate a 1, 2 or 3 layer lattice
@@ -128,26 +138,44 @@ Note that all fields accept typical mathematical operations in python and NumPy 
        - Lattice 2 only works if bilayer/trilayer are selected. These change the second lattice.
        - Lattice 3 only works if trilayer is selected. These change the third lattice.
    - Choose the model to simulate the moiré/CDW/superlattice
-       - `Simple`: This minimal toy model approximates the moiré image, $T_M$, as the weighted sum between the sum of the individual lattices, $\sum_l Z_l$, and the product of the lattices, $\prod_l Z_l$ and is given by $T_M \propto (1-\eta)\sum_l Z_l + \eta\prod_L Z_l$. This toy model provides a good match to experimental STM images and offers a wide image contrast. However, the Fourier transforms -- by design -- contains only the first order atomic Bragg and moiré lattice peaks. The image is normalized such that $0\leq T_M \leq 1$.
+       - `Simple`: This minimal toy model approximates the moiré image, $T_M$, as the weighted sum between the sum of the individual lattices, $\sum_l Z_l$, and the product of the lattices, $\prod_l Z_l$ and is given by $T_M \propto (1-\eta)\sum_l Z_l + \eta\prod_L Z_l$. This toy model provides a good match to experimental STM images and offers a wide image contrast. The Fourier transform contains the fundamental atomic Bragg peaks, and additional Fourier components arising from the product of the indiviudal lattices, including the moiré peaks. The image is normalized such that $0\leq T_M \leq 1$.
            - `eta`, $\eta$ : A phenomenological parameter we use to weigh the relative strength of the sum of lattices, $\sum_l Z_l$, to the product of lattices, $\prod_L Z_l$. $\eta$ is a real number between 0 and 1: The moiré/superlattice image for $\eta=0$ purely the sum and $\eta=1$ is purely the product.
        - `Log`: This model, described by Joucken *et al* (<a href="https://doi.org/10.1016/j.carbon.2014.11.030" target="_blank" rel="noopener noreferrer"> *Carbon* **83**, 48 (2015). </a>) is rooted in the constant-current tunneling process and takes into account the distance of the multilayers to the STM tip. The moiré/superlattice image, $T_M^L$, is approximated as $T_M^L \propto \ln|Z_1 + Z_2 e^{-\xi}|$ (bilayer) or $T_M^L \propto \ln|Z_1 + Z_2 e^{-\xi} + Z_3 e^{-2\xi}|$ (trilayer). This model provides a good match to both experimental STM images and their Fourier transforms, at the cost of limited image contrast.
            - `xi`, $\xi$ : The ratio of the inter-layer distance, $d$, and out-of-plane wavefunction decay length, $\lambda$: $\xi = d/\lambda$. $\xi$ is a real number between 0 and 10: For $\xi=0$, the intensity of the lattices is maximized; for $\xi$ = 10, only the top lattice, $Z_1$, is imaged.            
 
 2. Image parameters
-    - `Real resolution`: Current spatial resolution, defined as L/pix, in units of nm/pix.
-    - `K-space resolution`: Current spatial resolution in reciprocal space, defined as 2π/L, in units of nm⁻¹/pix.
+    - `Real resolution`: Spacing between neighboring simulated sample points, defined as $\Delta r = L/(N_{pix}-1)$, in units of nm/pix.
+    - `K-space resolution`: Spacing between neighboring FFT bins, defined as $\Delta k = 2\pi/(N_{pix}\Delta r)$, in units of nm⁻¹/pix. PyAtoms uses angular wavevectors, i.e. $k = 2\pi f$.
+    - The simulated sample centers span a distance $L$. The plotted real-space and FFT pixel boundaries extend half a sampling interval beyond the outermost centers, so the positions of displayed pixels match the sampling grids.
     - `Pixels`: number of pixels. Must be an integer or a mathematical expression of integers.
-    - `Image length, L`: length of the image window in nanometers. Must be a real number or a mathematical expression of real numbers.
+    - `Image length, L`: Distance between the first and last sample centers in nanometers. Enter a positive real number or a mathematical expression of real numbers.
     - `Scan angle, θ`: Rotation (counter-clockwise) of the atomic lattice. Must be a real number or a mathematical expression of real numbers.
     - `Image offset`: Location of center of image. Must be a pair of real numbers, or a mathematical expression of real numbers, separated by a comma, e.g. -1.2,4.5.
+    - Drift tab:
+        - Check `Show raw drifted image` to simulate the acquisition of an STM image as the sample drifts relative to the tip.
+        - Enter the sample drift velocity as `vx, vy` in nm/s (e.g. `0.01, -0.02`).
+        - Choose a horizontal or vertical fast-scan direction. The scan speed is set by `Tip speed` in the SPM image time estimator.
+        - The simulation uses constant drift velocity and the acquisition time of each pixel, including the return time of each scan line. Disable drift or set the velocity to `0, 0` to recover the undrifted image.
 
 3. Colormap
     -  `Real space image`: colormap of the real space simulated atomic lattice.
     -  `FFT`: colormap of the 2D fast Fourier transform.
     
-4. Low pass filtering
-    - `Gaussian width, σ`: radius of a Gaussian mask in real space in units of pixels. The half-width at half-max of the gaussian is shown as a white circle in the bottom left corner of the image.
-    - The radius of the gaussian mask in nanometers is shown in the text box.
+4. Filtering
+    - Low pass tab:
+        - Check `Filter` to apply a Gaussian low-pass filter. `Gaussian width, σ` is the standard deviation of the Gaussian in simulation pixels.
+        - The real-space width is $\sigma_r = \sigma \Delta r$ (nm) and the corresponding angular reciprocal-space width is $\sigma_k = 1/\sigma_r$ (nm⁻¹). The half-width at half-maximum of the real-space Gaussian is shown as a white circle on the simulated image when filtering is active.
+    - 2D FFT filter tab:
+        - Click `Select regions` and draw an elliptical region around the Fourier components of interest. The corresponding conjugate region is included so that the reconstructed real-space signal is real.
+        - Use `Snap to origin` for a region centered at zero wavevector, or `Precise dimensions` to enter the full width and height in nm⁻¹ and the angle in degrees.
+        - Choose `Original` to display the unfiltered image, `Filtered` to reconstruct the selected Fourier components, or `Difference` to subtract the reconstruction from the original image.
+        - Use `Undo` or `Clear` to remove selections.
+    - When experimental data are loaded, use `Apply to` to select Simulation, Experimental, or Both. The filter is then defined in the same physical units for the selected images, even when their pixel spacings differ.
+    - Filtering changes the spatial frequency content of an image. Compare with the original image before interpreting any reconstructed features.
+
+    ![Selective FFT filtering of a twisted bilayer](https://github.com/user-attachments/assets/16f2db9a-2801-4efa-bcd6-a3c41ddf0be3)
+
+    *Example of isolating the moiré modulation of a twisted bilayer by selecting the low-wavevector Fourier components while excluding the atomic Bragg peaks.*
 
 5. Save files
     - Click to save the files to a specific directory.
@@ -157,6 +185,7 @@ Note that all fields accept typical mathematical operations in python and NumPy 
     - It will save a folder called `filename` with 4 files:
       - .png images of the real space and FFT, .txt file of the real space image, .txt file of the parameter values
       - `filename.png`, `filename_FFT.png`, `filename.txt`, `filename_params.txt`
+      - To reload simulation parameters, click `Import settings` and select the saved `filename_params.txt`. This is not a full session save: FFT selections, line profiles, and imported experimental data are not included in the parameter file.
       - Example of folder with saved files: 
   
         <img width="700" alt="Screen Shot 2022-08-04 at 1 30 29 PM" src="https://user-images.githubusercontent.com/62832051/182946811-ba2a1e4d-04d7-4658-b013-38dac1c8ef42.png">
@@ -165,16 +194,18 @@ Note that all fields accept typical mathematical operations in python and NumPy 
         <img width="446" alt="Screen Shot 2022-08-03 at 3 40 46 PM" src="https://user-images.githubusercontent.com/62832051/182724722-b820f3b3-a2e2-413c-8c9d-cb03da7b78ce.png">
 
       
-6. SPM image time estimator
-    - `Tip velocity`: Velocity of the tip, $v_t$ across 1 line in nanometers/second. The total image time is calculated by considering the total pixels, scanning left/right and in a single slow-scan direction (upwards, for example). This time is estimated via $T_{im} = (2 * N_{pix} * L) / v_t$, where $N_{pix}$ is the number of pixels in the image, $L$ is the length of the image in nanometers, and the factor 2 takes into account the left/right fast-scan direction. 
+6. SPM image time estimator (Topography tab)
+    - `Tip speed`: Velocity of the tip, $v_t$ across 1 line in nanometers/second. The total image time is calculated by considering the total pixels, scanning left/right and in a single slow-scan direction (upwards, for example). This time is estimated via $T_{im} = (2 * N_{pix} * L) / v_t$, where $N_{pix}$ is the number of pixels in the image, $L$ is the length of the image in nanometers, and the factor 2 takes into account the left/right fast-scan direction.
+    - Enable `Calculate` before entering a new tip speed and pressing `Go`.
     
-7. Spectroscopy map Time estimator
+7. Spectroscopy map time estimator (Spectroscopy map tab)
     - `Time per spectra`: Total time in seconds (including overhead) to record a single spectrum, $T_{spec}$ i.e. one dI/dV(V) sweep. We assume that spectra are recorded in one direction along both the fast- and slow-scan direction. The time is estimated via $T_{map} = N_{pix}^2 * T_{spec} + (2 * N_{pix} * L) / v_t$.
+    - Enable `Calculate`before updating the time per spectrum.
 
 8. Lattices
     - Parameters tab
-       - `symmetry`: Choose to simulate either a triangular/hexagonal or square lattice.
-       - `Lattice constant`: periodicity/spacing between atoms in nanometers.
+       - `symmetry`: Choose to simulate a triangular/hexagonal lattice, a square lattice, or a one-dimensional stripe modulation.
+       - `Lattice constant`: periodicity/spacing between atoms in nanometers. For `Stripes`, this is the wavelength of the modulation in nanometers. Stripes can be combined with other lattices to model one-dimensional periodic structures, e.g. stripe-like charge density waves.
        - `Twist angle`: twists the second lattice with respect to the first lattice (in Lattice 2 params) // twists the third lattice with respect to the second lattice (in Lattice 3 params)
 
     - Sublattices tab -- only affects hexagonal (triangular/honeycomb) lattices
@@ -195,10 +226,42 @@ Note that all fields accept typical mathematical operations in python and NumPy 
         ![honeycomb](https://user-images.githubusercontent.com/62832051/183219271-329a51b9-b0b9-4e44-a7b2-04bf34960c7c.png)
      
     - Strain tab
-        - Apply the 2D strain tensor, $e_{xy}$, where the $x$-axis is defined as the *local* direction of that lattice, i.e. the strain tensor rotates with the local axes set by `theta` or `twist angle`. See https://doi.org/10.1103/PhysRevB.80.045401.
+        - Apply a homogeneous 2D strain tensor to each lattice independently. Enter the normal and shear components in percent (e.g. enter `3` for 3% strain).
+        - `Local lattice axes`: Apply strain in the local frame of the lattice, then rotate the strained lattice according to the scan or twist angle. The strain axes rotate with the lattice.
+        - `Global image axes`: Rotate the unstrained lattice first, then apply strain along the fixed image x/y axes.
+        - Reciprocal lattice vectors are transformed using the inverse of the deformation matrix, rather than its linearized approximation. See https://doi.org/10.1103/PhysRevB.80.045401.
+
+9. Moiré calculator
+    - Forward calculation: Displays the predicted moiré wavelength based on lattice constants and relative twist angle. For trilayers, the calculator displays the pairwise results for layers 1–2, 2–3, and 1–3.
+    - For lattices of the same symmetry, the corresponding first-shell reciprocal lattice vectors give the scalar moiré wavelength $\lambda = a_1a_2/\sqrt{a_1^2+a_2^2-2a_1a_2\cos\theta}$. The calculation is based on lattice constants and relative angles, not the strain tensors or simulated drift.
+    - For mixed lattice types, the forward calculator instead lists up to three of the longest first-shell difference-wavevector components, including their wavelengths and fringe directions. Multiple periodicities may be present.
+    - Inverse calculation: Select the layer pair, enter three of the four parameters (two lattice constants, relative twist angle, and moiré wavelength), leave one blank, and click `Calculate missing value`. The scalar inverse calculation is intended for lattices of the same symmetry. Click `Apply result` to transfer an unambiguous result to the simulation; the inverse twist angle specifies a magnitude.
+
+10. Experimental STM data
+    - Click `Import STM file`, or drag and drop a supported file onto the PyAtoms window. Nanonis `.sxm` and Gwyddion `.gwy` image files are supported.
+    - Select the channel and scan direction from the available data. The experimental real-space image and FFT are shown alongside the simulation.
+    - `Leveling`: None, Mean, or Plane. `Line flattening`: None, Mean, Median, or Linear. These operations process the experimental image for comparison; the source file is not changed.
+    - `FFT window`: Choose None or Hann to control edge-related spectral leakage in the comparison FFT display. `FFT scale`: Linear or Log to change the displayed Fourier magnitude scaling. These comparison FFT settings do not replace the underlying real-space data used for selective FFT reconstruction.
+    - Images are displayed in nanometers and FFTs in angular reciprocal-space units (nm⁻¹), using the experimental pixel coordinates when calculating the latter. Compare measured periodicities and orientations with the simulation. This is a manual comparison, not an automatic spatial registration or quantitative fit.
+
+    ![experimental and simulated STM images](https://github.com/user-attachments/assets/8982701b-44ce-4ba9-8d81-a0946058fde0)
+
+    *Comparison of an experimental STM topograph of strained NbSe₂ exhibiting a 2×2 charge density wave (CDW) with a PyAtoms simulation.*
+
+11. Line profile
+    - Click `Select line` and draw a line on the real-space image. More than one profile can be created.
+    - Drag an endpoint to resize the profile, or drag the line to move the entire profile.
+    - Double-click a coordinate or width cell in the table to enter a numerical value directly. The endpoints `x₁, y₁, x₂, y₂` are in nanometers; width is a positive integer in simulation pixels. Editing the width in the table also updates the width control above it.
+    - `Width` controls averaging across the line, perpendicular to its direction. A width of 1 pixel samples only the center line. Larger widths average multiple parallel, equally spaced paths using interpolated data.
+    - Click `Show profile` to plot the signal versus distance in nanometers. The plot updates as profile geometry or the relevant image changes, and individual profiles can be shown or hidden.
+    - When experimental data are loaded, the line endpoints must lie within the shared real-space region. The same physical line and averaging span are used for the simulation and experiment, with sampling adapted to their respective pixel spacings. The plotted profiles are normalized independently for comparison of their spatial variation, not their absolute signal amplitudes.
+    - Click `Save selected profile` or `Save all profiles` in the profile window to export distance, signal values (before the plot normalization), and profile information as CSV.
+
+    ![Comparison of experimental and simulated line profiles](https://github.com/user-attachments/assets/e5f2401b-c979-4cfd-8a2c-a022bec72df6)
+
+    *Comparison of normalized line profiles extracted along the same real-space path in the experimental and simulated 2×2 CDW images.*
 
 
-##
 ## Examples
 1. Twisted bilayer graphene with $1.1^\circ$ twist angle.
     - `Moire lattice`: bilayer
