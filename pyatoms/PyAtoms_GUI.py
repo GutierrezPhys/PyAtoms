@@ -63,7 +63,7 @@ class Window(QMainWindow):
         # Use 'self.' when defining basically any thing in the class - these are class member variables (?) they can be accessed in all functions throughout the class
 
         # Call functions to initialize everything else
-        self.setWindowTitle('PyAtoms v. 2.0') # Sets the title on the external window that pops up when you run the code
+        self.setWindowTitle('PyAtoms v. 2.1.3') # Sets the title on the external window that pops up when you run the code
 
         icon_path = Path(__file__).resolve().parent / "pyatoms.ico"
         self.setWindowIcon(QIcon(str(icon_path))) # Sets the icon on the external window
