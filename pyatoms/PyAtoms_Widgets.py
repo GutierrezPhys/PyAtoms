@@ -8774,7 +8774,7 @@ class SimulatorWidget(QWidget):
 				return value.strip()
 
 			def parse_first_float(value):
-				return float(value.strip()[0])
+				return float(value.strip().split()[0])
 
 			def parse_pix(value):
 				pix = int(value.lower().split("x", 1)[0].strip())
@@ -8994,7 +8994,7 @@ class SimulatorWidget(QWidget):
 			apply_setting("Twist angle (btwn lattice 2 & 3)", float, lambda value: set_attr_and_text("theta_tw2", self.thetatw2_input, value))
 
 			# scanner, drift, and time estimators
-			apply_setting("Tip scanner spped", parse_first_float, lambda value: set_attr_and_text("vt", self.vt_input, value))
+			apply_setting("Tip scanner speed", parse_first_float, lambda value: set_attr_and_text("vt", self.vt_input, value))
 			apply_setting("Drift enabled", parse_bool, set_drift_enabled)
 			apply_setting("Drift velocity (nm/s)", parse_pair, lambda value: set_attr_and_text("drift_velocity", self.drift_velocity_input, value))
 			apply_setting("Fast scan direction", parse_text, set_fast_scan_direction)
