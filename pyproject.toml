@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyatoms-spm"
+version = "2.1.3"
+description = "A graphical simulator for scanning probe microscopy images and atomic lattices."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    {name = "Christopher Gutiérrez"},
+    {name = "Asari G. Prado"},
+    {name = "Jacob González"}
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "QtPy",
+    "PyQt6",
+    "xarray>=2024.6.0",
+    "xarray-nanonis",
+    "gwyfile>=0.3.0"
+]
+
+[project.urls]
+Homepage = "https://github.com/GutierrezPhys/PyAtoms"
+Repository = "https://github.com/GutierrezPhys/PyAtoms"
+Issues = "https://github.com/GutierrezPhys/PyAtoms"
+
+[project.scripts]
+pyatoms = "pyatoms.PyAtoms_GUI:main"
+
+[tool.setuptools]
+packages = ["pyatoms"]
+
+[tool.setuptools.package-data]
+pyatoms = ["*.png", "*.ico"]
