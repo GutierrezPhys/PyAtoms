@@ -1867,7 +1867,7 @@ class SimulatorWidget(QWidget):
 			else:
 				groupBox.setTitle("Spectroscopy map time estimator")
 
-		# Update the outer group-box title whenever the selected tab changes.
+		# update the outer group box title whenever we switch tabs
 		# QTabWidget.currentChanged provides the new tab index, and
 		# QGroupBox.setTitle changes the displayed group-box title:
 		# https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QTabWidget.html
@@ -2132,7 +2132,7 @@ class SimulatorWidget(QWidget):
 		self.moire_twist13_display.setReadOnly(True)
 		self.moire_wavelength13_display.setReadOnly(True)
 
-		# Keep the display boxes compact.
+		# keep the display boxes compact
 		self.moire_lattice1_display.setFixedWidth(70)
 		self.moire_lattice2_display.setFixedWidth(70)
 		self.moire_twist12_display.setFixedWidth(70)
@@ -2144,7 +2144,7 @@ class SimulatorWidget(QWidget):
 		self.moire_twist13_display.setFixedWidth(70)
 		self.moire_wavelength13_display.setFixedWidth(70)
 
-		# Create unit labels.
+		# add the unit labels
 		lattice1_unit = QLabel("nm")
 		lattice2_unit = QLabel("nm")
 		twist12_unit = QLabel("°")
@@ -2155,7 +2155,7 @@ class SimulatorWidget(QWidget):
 		self.moire_twist13_unit = QLabel("°")
 		self.moire13_unit = QLabel("nm")
 
-		# Add the layer 1-2 rows.
+		# add the rows corresponding to layers 1 and 2
 		forward_layout.addWidget(lattice1_label, 0, 0)
 		forward_layout.addWidget(self.moire_lattice1_display, 0, 1)
 		forward_layout.addWidget(lattice1_unit, 0, 2)
@@ -2198,7 +2198,7 @@ class SimulatorWidget(QWidget):
 		forward_layout.addWidget(self.moire_wavelength13_display, 4, 5)
 		forward_layout.addWidget(self.moire13_unit, 4, 6)
 
-		# Display the longest mixed square-hexagonal components.
+		# show the longest moire components for a mixed square/hexagonal pair
 		self.mixed_moire_components_label = QLabel()
 		self.mixed_moire_components_label.setWordWrap(True)
 		self.mixed_moire_components_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -4127,7 +4127,7 @@ class SimulatorWidget(QWidget):
 
 		profile = self.line_profiles[row]
 
-		# Retrieve the original full-precision values.
+		# retrieve the original full-precision values
 		x1, y1 = profile["start"]
 		x2, y2 = profile["end"]
 		width = int(profile["width_pixels"])
@@ -4140,27 +4140,27 @@ class SimulatorWidget(QWidget):
 			if not np.isfinite(value):
 				raise ValueError("Enter a finite numerical value.")
 
-			# Update only the edited coordinate.
+			# only change the coordinate that was edited --> we dont want to round the other coordinates
 			if 1 <= column <= 4:
 				coordinates[column - 1] = value
 
-			# Width must be a positive integer.
+			# width has to be a positive integer
 			elif column == 5:
 				if not value.is_integer() or value < 1:
 					raise ValueError(
 						"Width must be a positive integer."
 					)
 
-				if value > self.pix:
-					raise ValueError(
-						"Width cannot exceed the image pixel count."
-					)
+				maxWidth = min(self.pix, self.line_profile_width_input.maximum())
+
+				if value > maxWidth:
+					raise ValueError(f"Width cannot exceed {maxWidth} pixels.")
 
 				width = int(value)
 
 			x1, y1, x2, y2 = coordinates
 
-			# Reject zero-length profiles.
+			# make sure the endpoints dont coincide (zero length line)
 			length = np.hypot(x2 - x1, y2 - y1)
 
 			if length <= 0:
@@ -4168,7 +4168,7 @@ class SimulatorWidget(QWidget):
 					"Line length must be greater than zero."
 				)
 
-			# Check the simulation/experimental overlap.
+			# check where the simulation and experimental images overlap
 			bounds = self.getLinkedLineProfileBounds()
 
 			if bounds is None:
@@ -4188,18 +4188,26 @@ class SimulatorWidget(QWidget):
 					)
 
 		except ValueError as error:
-			# Restore the original table values.
+			# put the original values back into the table
 			self.refreshLineProfileTable()
 			self.line_profile_status_label.setText(str(error))
 			return
 
-		# Activate the edited profile before changing its geometry.
+		# activate the line being edited before changing its geometry
 		if self.active_line_profile_index != row:
 			self.activateLineProfile(row)
 
 		self.line_profile_width_pixels = width
 
-		# Reuse the existing geometry and synchronization pipeline.
+		# keep width control synchronized with edits made in the table
+		previousSignalState = self.line_profile_width_input.blockSignals(True)
+		try:
+			self.line_profile_width_input.setValue(width)
+		finally:
+			self.line_profile_width_input.blockSignals(previousSignalState)
+			
+
+		# use the existing geometry and synchronization functions so we dont have to update everything separately
 		self.setLineProfileGeometry(
 			(x1, y1),
 			(x2, y2)
@@ -4238,13 +4246,13 @@ class SimulatorWidget(QWidget):
 
 					item.setTextAlignment(Qt.AlignCenter)
 
-					# Only coordinates and width can be edited.
+					# only allow the coordinates and width to be edited
 					if col == 0:
 						item.setFlags(item.flags() & ~Qt.ItemIsEditable)
 					else:
 						item.setFlags(item.flags() | Qt.ItemIsEditable)
 
-					# Use the profile-number cell as a color swatch.
+					# use the profile number cell to show the color of the line
 					if col == 0:
 						color = profile.get("color")
 
@@ -4622,9 +4630,9 @@ class SimulatorWidget(QWidget):
 		xPhysical = np.linspace(x1, x2, numberSamples)
 		yPhysical = np.linspace(y1, y2, numberSamples)
 
-		# Convert the Simulation width from pixels into a physical width.
-		# The original Simulation profile uses offsets:
-		# -(width-1)/2 ... +(width-1)/2 pixels.
+		# convert the simulation width from pixels to nm
+		# the original simulation profile uses the following offsets
+		# -(width-1)/2 ... +(width-1)/2 pixels
 		simulationPixelSpacing = self.L / max(self.pix - 1, 1)
 
 		widthPixels = max(1, int(simulationWidthPixels))
@@ -4701,7 +4709,7 @@ class SimulatorWidget(QWidget):
 				mode="nearest"
 			)
 
-			# Do not fabricate data outside the experimental scan.
+			# dont extrapolate outside the actual experimental scan
 			sampledProfile = np.asarray(sampledProfile, dtype=float)
 			sampledProfile[~insideImage] = np.nan
 
@@ -5055,7 +5063,7 @@ class SimulatorWidget(QWidget):
 			]
 		)
 
-		# Include a new line that is currently being drawn.
+		# also include the line thats currently being drawn
 		if self.line_profile_plot_temp_line is not None:
 			if self.line_profile_plot_temp_line.get_visible():
 				visibleLines.append(self.line_profile_plot_temp_line)
@@ -5929,7 +5937,7 @@ class SimulatorWidget(QWidget):
 
 		selected_pair = self.inverse_pair_selector.currentText()
 
-		# Clear any old calculated result.
+		# clear the old calculated result
 		self.moire_result_name = None
 		self.moire_result_value = None
 		self.inverse_apply_button.setEnabled(False)
@@ -5961,7 +5969,7 @@ class SimulatorWidget(QWidget):
 		else:
 			return
 
-		# Update the labels for the selected pair.
+		# update the labels based on the selected pair
 		self.inverse_lattice1_label.setText(
 			f"Layer {first_layer} lattice constant:"
 		)
@@ -5978,7 +5986,7 @@ class SimulatorWidget(QWidget):
 			f"Moiré wavelength λ<sub>{first_layer}{second_layer}<sub>:"
 		)
 
-		# Load the current values from the main lattice settings.
+		# grab the current values from the main lattice settings
 		self.inverse_lattice1_input.setText(
 			f"{first_lattice:.3f}"
 		)
@@ -5991,7 +5999,7 @@ class SimulatorWidget(QWidget):
 			f"{twist_angle:.3f}"
 		)
 
-		# Calculate and display the current wavelength.
+		# calculate and display the current moire wavelength
 		wavelength = calculateMoireWavelength(
 			first_lattice,
 			second_lattice,
@@ -6015,11 +6023,11 @@ class SimulatorWidget(QWidget):
 		lattice constants, lattice types, and relative angles.
 		"""
 
-		# Stop if the calculator has not been created yet.
+		# dont try to update the calculator if it hasnt been created yet
 		if not hasattr(self, "moire_lattice1_display"):
 			return
 
-		# Update the displayed layer values.
+		# update the displayed lattice values
 		self.moire_lattice1_display.setText(str(self.a))
 		self.moire_lattice2_display.setText(str(self.b))
 		self.moire_twist12_display.setText(str(self.theta_tw))
@@ -6027,17 +6035,17 @@ class SimulatorWidget(QWidget):
 		self.moire_lattice3_display.setText(str(self.c))
 		self.moire_twist23_display.setText(str(self.theta_tw2))
 
-		# Determine which pairs have different lattice symmetries.
+		# check which pairs have different lattice symmetries
 		pair12_mixed = self.lattice1 != self.lattice2
 		pair23_mixed = self.lattice2 != self.lattice3
 		pair13_mixed = self.lattice1 != self.lattice3
 
 		trilayer_visible = self.trilayer.isChecked()
 
-		# Calculate the layer 1-2 scalar wavelength.
+		# calculate the scalar moire wavelength for layers 1 and 2
 		wavelength12 = calculateMoireWavelength(self.a, self.b, self.theta_tw)
 
-		# Hide the ordinary scalar result for mixed lattice types.
+		# hide the usual scalar wavelength if the lattices have different symmetries
 		self.moire12_label.setVisible(not pair12_mixed)
 		self.moire_wavelength12_display.setVisible(not pair12_mixed)
 		self.moire12_unit.setVisible(not pair12_mixed)
@@ -6048,10 +6056,10 @@ class SimulatorWidget(QWidget):
 			else:
 				self.moire_wavelength12_display.setText(f"{wavelength12:.3f}")
 
-		# Calculate the layer 2-3 scalar wavelength.
+		# calculate the scalar moire wavelength for layers 2 and 3
 		wavelength23 = calculateMoireWavelength(self.b, self.c, self.theta_tw2)
 
-		# These rows should appear only for a same-symmetry trilayer pair.
+		# only show these rows if we're in trilayer mode and the pair has the same symmetry
 		show_wavelength23 = trilayer_visible and not pair23_mixed
 
 		self.moire23_label.setVisible(show_wavelength23)
@@ -6064,14 +6072,14 @@ class SimulatorWidget(QWidget):
 			else:
 				self.moire_wavelength23_display.setText(f"{wavelength23:.3f}")
 
-		# Layer 1-3 uses the sum of the two consecutive twist angles.
+		# the relative angle between layers 1 and 3 is the sum of the two twist angles
 		theta13 = self.theta_tw + self.theta_tw2
 		self.moire_twist13_display.setText(f"{theta13:.3f}")
 
-		# Calculate the layer 1-3 scalar wavelength.
+		# calculate the scalar moire wavelength for layers 1 and 3
 		wavelength13 = calculateMoireWavelength(self.a, self.c, theta13)
 
-		# These rows should appear only for a same-symmetry trilayer pair.
+		# only show these rows if we're in trilayer mode and the pair has the same symmetry
 		show_wavelength13 = trilayer_visible and not pair13_mixed
 
 		self.moire13_label.setVisible(show_wavelength13)
@@ -6084,8 +6092,8 @@ class SimulatorWidget(QWidget):
 			else:
 				self.moire_wavelength13_display.setText(f"{wavelength13:.3f}")
 
-		# Collect mixed lattice results separately because
-		# one scalar wavelength does not fully describe a mixed pair.
+		# collect the results for mixed lattices separately -->
+		# we cant fully describe the moire of a mixed pair with just one wavelength
 		mixed_results = []
 
 		def addMixedPairResults(pair_name, lattice_type1, lattice_type2, lattice_constant1, lattice_constant2, twist_angle):
@@ -6112,16 +6120,16 @@ class SimulatorWidget(QWidget):
 
 			mixed_results.append(f"Layers {pair_name} ({lattice_type1}–{lattice_type2}):\n" + "\n".join(component_lines))
 
-		# Always check layers 1-2 in bilayer or trilayer mode.
+		# always check layers 1 and 2 when we're in bilayer or trilayer mode
 		if self.moireBtn in ("Bilayer", "Trilayer"):
 			addMixedPairResults("1–2", self.lattice1, self.lattice2, self.a, self.b, self.theta_tw)
 
-		# Check the other two pairs only in trilayer mode.
+		# only need to check the other two pairs in trilayer mode
 		if self.moireBtn == "Trilayer":
 			addMixedPairResults("2–3", self.lattice2, self.lattice3, self.b, self.c, self.theta_tw2)
 			addMixedPairResults("1–3", self.lattice1, self.lattice3, self.a, self.c, theta13)
 
-		# Show the mixed-component area only when needed.
+		# only show the mixed component section if its needed
 		if mixed_results:
 			self.mixed_moire_components_label.setText("Longest mixed-lattice components\n\n" + "\n\n".join(mixed_results))
 			self.mixed_moire_components_label.show()
@@ -6138,24 +6146,24 @@ class SimulatorWidget(QWidget):
 
 		trilayer_visible = self.trilayer.isChecked()
 
-		# Only allow pair selection when all three layers are active.
+		# only allow them to select a pair when all three layers are active
 		if trilayer_visible:
 			self.inverse_pair_selector.setEnabled(True)
 		else:
 			self.inverse_pair_selector.setCurrentText("Layers 1–2")
 			self.inverse_pair_selector.setEnabled(False)
 
-		# Determine whether each pair mixes lattice symmetries.
+		# check whether the two lattices in each pair have different symmetries
 		pair12_mixed = self.lattice1 != self.lattice2
 		pair23_mixed = self.lattice2 != self.lattice3
 		pair13_mixed = self.lattice1 != self.lattice3
 
-		# The layer 1-2 scalar wavelength is hidden for a mixed pair.
+		# hide the scalar wavelength for layers 1 and 2 if its a mixed pair
 		self.moire12_label.setVisible(not pair12_mixed)
 		self.moire_wavelength12_display.setVisible(not pair12_mixed)
 		self.moire12_unit.setVisible(not pair12_mixed)
 
-		# Layer 3 and its angle are shown in trilayer mode.
+		# show layer 3 and its angle if trilayer is selected
 		self.moire_lattice3_label.setVisible(trilayer_visible)
 		self.moire_lattice3_display.setVisible(trilayer_visible)
 		self.moire_lattice3_unit.setVisible(trilayer_visible)
@@ -6164,7 +6172,7 @@ class SimulatorWidget(QWidget):
 		self.moire_twist23_display.setVisible(trilayer_visible)
 		self.moire_twist23_unit.setVisible(trilayer_visible)
 
-		# The 2-3 wavelength is hidden when that pair is mixed.
+		# hide the 2-3 wavelength if the lattices have different symmetries
 		self.moire23_label.setVisible(trilayer_visible and not pair23_mixed)
 		self.moire_wavelength23_display.setVisible(trilayer_visible and not pair23_mixed)
 		self.moire23_unit.setVisible(trilayer_visible and not pair23_mixed)
@@ -6173,7 +6181,7 @@ class SimulatorWidget(QWidget):
 		self.moire_twist13_display.setVisible(trilayer_visible)
 		self.moire_twist13_unit.setVisible(trilayer_visible)
 
-		# The 1-3 wavelength is hidden when that pair is mixed.
+		# same thing for the 1-3 wavelength
 		self.moire13_label.setVisible(trilayer_visible and not pair13_mixed)
 		self.moire_wavelength13_display.setVisible(trilayer_visible and not pair13_mixed)
 		self.moire13_unit.setVisible(trilayer_visible and not pair13_mixed)
@@ -6202,7 +6210,7 @@ class SimulatorWidget(QWidget):
 		for row in visible_rows:
 			self.moire_forward_layout.setRowStretch(row, 1)
 
-		# Refresh the results after changing modes.
+		# update the results when switching modes
 		self.updateMoireCalcDisplays()
 
 		QTimer.singleShot(0, self.updateMoireCalcTabHeight)
@@ -6216,7 +6224,7 @@ class SimulatorWidget(QWidget):
 		when it is unambiguous.
 		"""
 
-		# Clear any result left over from the previous calculation.
+		# clear the result from the last calculation
 		self.moire_result_name = None
 		self.moire_result_value = None
 		self.inverse_apply_button.setEnabled(False)
@@ -6228,13 +6236,13 @@ class SimulatorWidget(QWidget):
 			"Moiré wavelength": self.inverse_moire12_input.text().strip()
 		}
 
-		# Find every field that the user left empty.
+		# figure out which field(s) the user left empty
 		missing_values = [
 			name for name, value in inputs.items()
 			if value == ""
 		]
 
-		# Exactly one value must be missing.
+		# we need exactly ONE empty field to solve for
 		if len(missing_values) == 0:
 			self.inverse_status_label.setText("Leave one field blank.")
 			return
@@ -6243,8 +6251,8 @@ class SimulatorWidget(QWidget):
 			self.inverse_status_label.setText("Enter three values.")
 			return
 
-		# Evaluate each completed field so expressions such as
-		# "0.4 + 1" are accepted.
+		# evaluate the other fields instead of just converting to float so things like
+		# "0.4 + 1" can still be typed in
 		values = {}
 
 		for name, text in inputs.items():
@@ -6269,7 +6277,7 @@ class SimulatorWidget(QWidget):
 				)
 				return
 
-			# Reject strings, lists, complex numbers, booleans, etc.
+			# dont accept strings, lists, complex numbers, booleans, etc
 			if type(value) not in (int, float):
 				self.inverse_status_label.setText(
 					f"{name} must produce a real number."
@@ -6280,7 +6288,7 @@ class SimulatorWidget(QWidget):
 
 		missing_value = missing_values[0]
 
-		# Calculate the moire wavelength.
+		# calculate the moire wavelength
 		if missing_value == "Moiré wavelength":
 			wavelength = calculateMoireWavelength(
 				values["Layer 1 lattice constant"],
@@ -6300,13 +6308,13 @@ class SimulatorWidget(QWidget):
 			self.moire_result_value = wavelength
 			self.inverse_apply_button.setEnabled(True)
 
-			# Wavelength is not one of the main image-generation inputs.
+			# the moire wavelength isnt a direct input for generating the image
 			self.inverse_status_label.setText(
 				"Calculated moiré wavelength."
 			)
 			return
 
-		# Calculate the relative twist angle.
+		# calculate the relative twist angle
 		if missing_value == "Relative twist angle":
 			try:
 				twist_angle = calculateMoireTwistAngle(
@@ -6331,7 +6339,7 @@ class SimulatorWidget(QWidget):
 			)
 			return
 
-		# Calculate the layer 1 lattice constant.
+		# solve for the lattice constant of layer 1
 		if missing_value == "Layer 1 lattice constant":
 			try:
 				solutions = calculateMoireLatticeConstant(
@@ -6343,7 +6351,7 @@ class SimulatorWidget(QWidget):
 				self.inverse_status_label.setText(str(error))
 				return
 
-			# Collapse solutions that are identical at the displayed precision.
+			# if the solutions round to the same displayed value then we only need to show one
 			display_solutions = []
 
 			for solution in solutions:
@@ -6352,7 +6360,7 @@ class SimulatorWidget(QWidget):
 				if rounded_solution not in display_solutions:
 					display_solutions.append(rounded_solution)
 
-			# Put one displayed solution into the blank field.
+			# fill the blank field with the single displayed solution
 			if len(display_solutions) == 1:
 				result = display_solutions[0]
 
@@ -6368,7 +6376,7 @@ class SimulatorWidget(QWidget):
 					"Calculated layer 1 lattice constant."
 				)
 
-			# Do not choose when two visibly different values are possible.
+			# if there are two different displayed solutions we dont want pyatoms picking one for the user
 			else:
 				formatted_solutions = " or ".join(
 					f"{solution:.3f} nm"
@@ -6381,7 +6389,7 @@ class SimulatorWidget(QWidget):
 
 			return
 
-		# Calculate the layer 2 lattice constant.
+		# solve for the lattice constant of layer 2
 		if missing_value == "Layer 2 lattice constant":
 			try:
 				solutions = calculateMoireLatticeConstant(
@@ -6393,7 +6401,7 @@ class SimulatorWidget(QWidget):
 				self.inverse_status_label.setText(str(error))
 				return
 
-			# Collapse solutions that are identical at the displayed precision.
+			# if the solutions round to the same displayed value then we only need to show one
 			display_solutions = []
 
 			for solution in solutions:
@@ -6402,7 +6410,7 @@ class SimulatorWidget(QWidget):
 				if rounded_solution not in display_solutions:
 					display_solutions.append(rounded_solution)
 
-			# Put one displayed solution into the blank field.
+			# fill the blank field with the single displayed solution
 			if len(display_solutions) == 1:
 				result = display_solutions[0]
 
@@ -6418,7 +6426,7 @@ class SimulatorWidget(QWidget):
 					"Calculated layer 2 lattice constant."
 				)
 
-			# Do not choose when two visibly different values are possible.
+			# same as above --> dont pick a solution for the user if two different values are possible
 			else:
 				formatted_solutions = " or ".join(
 					f"{solution:.3f} nm"
@@ -6459,7 +6467,7 @@ class SimulatorWidget(QWidget):
 
 		selected_pair = self.inverse_pair_selector.currentText()
 
-		# Apply values to layers 1 and 2.
+		# apply the values to layers 1 and 2
 		if selected_pair == "Layers 1–2":
 			self.a_input.setText(f"{first_lattice:.3f}")
 			self.b_input.setText(f"{second_lattice:.3f}")
@@ -6469,7 +6477,7 @@ class SimulatorWidget(QWidget):
 			self.update_b()
 			self.updateThetaTw()
 
-		# Apply values to layers 2 and 3.
+		# apply the values to layers 2 and 3
 		elif selected_pair == "Layers 2–3":
 			self.b_input.setText(f"{first_lattice:.3f}")
 			self.c_input.setText(f"{second_lattice:.3f}")
@@ -6479,10 +6487,10 @@ class SimulatorWidget(QWidget):
 			self.update_c()
 			self.updateThetaTw2()
 
-		# Apply values to layers 1 and 3.
+		# apply the values to layers 1 and 3
 		elif selected_pair == "Layers 1–3":
-			# Keep theta12 unchanged and calculate the theta23
-			# needed to produce the requested theta13.
+			# keep theta12 the same and calculate what theta23 needs to be
+			# to give us the desired theta13
 			twist23 = twist_angle - self.theta_tw
 
 			self.a_input.setText(f"{first_lattice:.3f}")
@@ -6499,7 +6507,7 @@ class SimulatorWidget(QWidget):
 			)
 			return
 
-		# Keep the beginnings of narrow fields visible.
+		# keep the beginning of the text visible in the narrower fields
 		self.a_input.setCursorPosition(0)
 		self.b_input.setCursorPosition(0)
 		self.c_input.setCursorPosition(0)
@@ -8676,12 +8684,12 @@ class SimulatorWidget(QWidget):
 
 		self.output_tabs = QTabWidget()
 
-		# Build the two existing widgets.
+		# build the two widgets we already have
 		save_widget = self.initSaveButton()
 		colormap_widget = self.initColormapDropdown()
 
-		# Remove the nested group-box titles and borders because
-		# the outer Output group box already provides them.
+		# get rid of the titles/borders on the inner group boxes -->
+		# the outer Output group box already has them
 		save_widget.setTitle("")
 		save_widget.setStyleSheet(
 			"QGroupBox { border: none; margin-top: 0px; }"
@@ -8692,7 +8700,7 @@ class SimulatorWidget(QWidget):
 			"QGroupBox { border: none; margin-top: 0px; }"
 		)
 
-		# Add the existing widgets as separate tabs.
+		# put the existing widgets in their own tabs
 		self.output_tabs.addTab(
 			save_widget,
 			"Save files"

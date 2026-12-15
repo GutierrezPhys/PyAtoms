@@ -22,13 +22,14 @@ from numpy import pi as pi
 
 def stripes(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local lattice axes"):
     """
-    Simulates a one-dimensional periodic stripe modulation and takes its FFT.
+    simulates a 1d periodic stripe modulation and takes its fft
 
-    Creates a (pix x pix) image array with periodicity 'a' (nm).
-    The modulation is defined by a single reciprocal-space wavevector and
-    can be rotated by theta. The image height is normalized to [0, 1].
+    creates a (pix x pix) image with periodicity 'a' (nm)
+    we only need one reciprocal-space wavevector to describe the stripes,
+    which we can rotate by theta
+    the image is normalized to [0, 1]
 
-    Args:
+    args:
     pix [int]: number of pixels, e.g. 256
     L [float]: lenght of simulated image in nanometers
     a [float]: stripe periodicity/wavelength in nanometers
@@ -39,15 +40,15 @@ def stripes(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local latti
     """
   
 
-    # Create a meshgrid of 'pix' number of points, values from 0 --> L
+    # create a meshgrid of 'pix' number of points, values from 0 --> L
     xx = np.arange(-(pix//2),(pix-1)//2 + 1)*L/(pix-1) 
     [X,Y] = np.meshgrid(xx,xx)
     
-    # Create stripe modulation
+    # create stripe modulation
     Z = evaluateStripesAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_frame)
 
-    # FFT of modulation:
-    fftZ = np.abs(npf.fftshift(npf.fft2(Z- np.mean(np.mean(Z)))))  # subtract by mean(mean(Z)) to remove the strong peak at k=0 (DC/constant background)
+    # fft of modulation:
+    fftZ = np.abs(npf.fftshift(npf.fft2(Z- np.mean(np.mean(Z)))))  # subtract by mean(mean(Z)) to remove the strong peak at k=0 (dc/constant background)
     fftZ = mat2gray(fftZ)
 
 
@@ -55,15 +56,16 @@ def stripes(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local latti
 
 def evaluateStripesAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_frame = "Local lattice axes"):
     """
-    Evaluates the stripe modulation directly at coordinates X and Y.
+    evaluate the stripe modulation directly at coordinates X and Y
 
-    This mirrors the coordinate-evaluation approach used by hexatoms and squareatoms.
+    same idea as evaluateHexLatticeAtCoords and evaluateSquareLatticeAtCoords,
+    except we're only using one wavevector
     """
 
     X0 = center[0]
     Y0 = center[1] 
 
-    # single reciprocal-space wavevector for a 1D modulation
+    # single reciprocal-space wavevector for a 1d modulation
     k_unstrained = (2*np.pi/a)*np.array([1, 0])
 
     strain_tensor = np.array([[e11, e12],
@@ -74,11 +76,11 @@ def evaluateStripesAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_frame 
     k_strained = np.matmul(k_unstrained, reciprocal_strain)
 
 
-    ## Rotate the lattice by theta (in degrees)
-    # Convert theta to radians
+    ## rotate the lattice by theta (in degrees)
+    # convert theta to radians
     theta_rad = np.deg2rad(theta) 
 
-    # Create rotation matrix to multiply reciprocal lattice vectors to rotate the image 
+    # create rotation matrix to multiply reciprocal lattice vectors to rotate the image 
     rotmat = np.array([[cos(theta_rad), -sin(theta_rad)], 
                        [sin(theta_rad), cos(theta_rad)]])
 
@@ -102,7 +104,7 @@ def evaluateStripesAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_frame 
 
     return Z
 
-# explicit function to normalize the 2D maatrix
+# explicit function to normalize the 2d maatrix
 def mat2gray(Z_un):
     Z_min = np.min(Z_un)
     Z_max = np.max(Z_un)

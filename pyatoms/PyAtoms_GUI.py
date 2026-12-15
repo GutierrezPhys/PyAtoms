@@ -249,8 +249,8 @@ class Window(QMainWindow):
         mainControlsLayout.setColumnStretch(1, 4)
         mainControlsLayout.setColumnStretch(2, 3)
 
-        # Top widgets stay at the top.
-        # Bottom widgets sit against the bottom.
+        # keep the top widgets at the top
+        # keep the bottom widgets against the bottom
         mainControlsLayout.setRowStretch(0, 1)
         mainControlsLayout.setRowStretch(1, 0)
 
