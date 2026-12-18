@@ -4205,7 +4205,7 @@ class SimulatorWidget(QWidget):
 			self.line_profile_width_input.setValue(width)
 		finally:
 			self.line_profile_width_input.blockSignals(previousSignalState)
-			
+
 
 		# use the existing geometry and synchronization functions so we dont have to update everything separately
 		self.setLineProfileGeometry(
@@ -10508,6 +10508,30 @@ class SimulatorWidget(QWidget):
 			)
 
 			mask = mask | selected_region | mirrored_region
+
+		# mirroring the selection about the origin works fine for MOST frequencies,
+		# but i run into an issue at the nyquist boundaries bc the fft grid is discrete and periodic
+
+		# could end up with the wrong amplitdude if only one of the conjugate peaks is in the mask
+
+		# first have to undo the fftshift so we work with the original fft indexing (zero freq at index 0)
+		unshiftedMask = np.fft.ifftshift(mask)
+		ny, nx = unshiftedMask.shape
+
+		# conugate partner of index i is (-i) % N instead of just -i
+		# modulo takes care of wraparound at nyquist boundaries
+
+		# using nx and ny separaetly since experimental images arent usually square
+		# either dimension can be even or odd
+		mirroredMask = unshiftedMask[np.ix_(
+            (-np.arange(ny)) % ny,
+            (-np.arange(nx)) % nx
+        )]
+
+		# take union of two masks so we keep everything the user selected and include any missing conjugate partners
+
+		# shift back since the rest of our filtering is done using the centered one
+		mask = np.fft.fftshift(unshiftedMask | mirroredMask)
 
 		return mask
 
