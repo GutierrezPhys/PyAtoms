@@ -17,3 +17,10 @@ macos_installer_output/
 
 
 benchmarking/
+
+tests/
+validation/
+test-results/
+test-results-wheel/
+.ipynb_checkpoints/
+.venv/
