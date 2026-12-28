@@ -6,6 +6,9 @@ Created on Mon Nov 15 14:45:06 2021
 
 Modification Log
 ----------------
+2026-12-27 - Jacob Gonzalez
+    - Extended drag-and-drop support to Anfatec parameter files and ASCII TXT/CSV image matrices
+
 2026-09-02 - Jacob Gonzalez
     - Added PyQt5/PyQt6 compatibility through QtPy
     - Replaced the Qt5-specific Matplotlib backend with the generic Qt backend
@@ -518,7 +521,7 @@ class Window(QMainWindow):
             return
 
         # prefer a supported STM data file if several files were dropped
-        filePath = next((path for path in filePaths if path.lower().endswith((".sxm", ".gwy", ".txt"))), filePaths[0])
+        filePath = next((path for path in filePaths if path.lower().endswith((".sxm", ".gwy", ".txt", ".csv"))), filePaths[0])
 
         loaded = self.SimWidget.loadExperimentalFile(filePath)
 

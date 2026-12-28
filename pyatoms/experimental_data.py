@@ -11,7 +11,11 @@ Modification Log
     - Added support for legacy Anfatec experimental data
     - Added header detection for Anfatec TXT parameter files
     - Added loading of associated INT image channels
-    - Preserved physical scan dimensions using pixel-centered coordinates
+    - Added support for ASCII TXT and CSV experimental images
+    - Added handling of physical calibration from file headers and user input
+    - Preserved the parsed image matrix to avoid reading the file again after calibration
+    - Preserved physical scan dimensions using pixel-centered coordinates for Anfatec and ASCII images
+
 
 2026-10-01 - Jacob Gonzalez
     - Added Gwyddion GWY experimental data support
@@ -42,8 +46,20 @@ import gwyfile
 
 from .anfatec_reader import read_anfatec_header, read_anfatec_channel
 
+from .ascii_matrix_reader import read_ascii_matrix, parse_ascii_calibration, calibrate_ascii_matrix
+
+class ASCIICalibrationRequired(ValueError):
+    def __init__(self, data, metadata, calibration):
+        super().__init__("The ASCII image requires physical calibration.")
+
+        # keep the parsed image so it doesnt need to be read again
+        # after the user provides the missing calibration information
+        self.data = data
+        self.metadata = metadata
+        self.calibration = calibration
+
 class ExperimentalData:
-    def __init__(self, file_path):
+    def __init__(self, file_path, ascii_calibration=None, ascii_matrix=None):
         self.file_path = file_path
         self.file_name = os.path.basename(file_path)
 
@@ -57,6 +73,9 @@ class ExperimentalData:
 
         # anfatec specific storage
         self._anfatec_scan = None
+
+        # ascii matrix specific storage
+        self._ascii_scan = None
 
         self.channels = []
         self.directions = []
@@ -79,6 +98,9 @@ class ExperimentalData:
         elif self._is_anfatec_file():
             self.file_format = "anfatec"
             self._load_anfatec()
+        elif str(self.file_path).lower().endswith((".txt", ".csv")):
+            self.file_format = "ascii"
+            self._load_ascii(ascii_calibration, ascii_matrix)
         else:
             self.file_format = "nanonis"
             self._load_nanonis()
@@ -154,7 +176,7 @@ class ExperimentalData:
         if not self.file_path.lower().endswith(".sxm"):
             raise ValueError(
                 "The selected file is not a supported Gwyddion GWY, "
-                "Nanonis SXM, or Anfatec parameter file."
+                "Nanonis SXM, Anfatec parameter, or ASCII matrix file."
             )
 
         self.dataset = xr.open_dataset(self.file_path, engine="nanonis")
@@ -198,6 +220,54 @@ class ExperimentalData:
         self.metadata["format"] = "Anfatec"
         self.metadata["source_file"] = self.file_name
         self.metadata["warnings"] = list(self._anfatec_scan["warnings"])
+
+    def _load_ascii(self, calibration=None, matrix=None):
+        """
+        load a single ascii image matrix using calibration from the header
+        and any additional information provided by the user
+        """
+
+        # reuse the parsed matrix if the user already entered calibration
+        # information after the initial import attempt
+        if matrix is None:
+            data, metadata = read_ascii_matrix(self.file_path)
+        else:
+            data, metadata = matrix
+
+        image_calibration = parse_ascii_calibration(metadata, data.shape)
+
+        # use the header information by default and update it with any
+        # calibration values explicitly supplied by the user
+        if calibration is not None:
+            image_calibration.update({key: value for key, value in calibration.items() if key in image_calibration and value is not None})
+
+        required = ("width_nm", "height_nm", "value_unit", "first_row")
+
+        # do not assign physical coordinates until the required calibration
+        # information is known
+        if any(image_calibration[key] is None for key in required):
+            raise ASCIICalibrationRequired(data, metadata, image_calibration)
+
+        self._ascii_scan = calibrate_ascii_matrix(data, image_calibration)
+
+        # a numerical matrix represents one image rather than a set of
+        # separately stored channels and scan directions
+        self.channels = [self._ascii_scan["channel"]]
+        self.directions = [self._ascii_scan["direction"]]
+
+        self._set_coordinates(self._ascii_scan["x_m"], self._ascii_scan["y_m"])
+
+        # use the full scan dimensions rather than the pixel center span
+        self.x_range_nm = self._ascii_scan["x_range_m"] * 1e9
+        self.y_range_nm = self._ascii_scan["y_range_m"] * 1e9
+
+        self.metadata = dict(metadata)
+        self.metadata["format"] = "ASCII matrix"
+        self.metadata["source_file"] = self.file_name
+        self.metadata["channel_title"] = self._ascii_scan["channel"]
+        self.metadata["channel_unit"] = self._ascii_scan["unit"]
+        self.metadata["source_unit"] = self._ascii_scan["source_unit"]
+        self.metadata["calibration"] = dict(image_calibration)
 
     def _load_gwyddion(self):
         """
@@ -405,6 +475,10 @@ class ExperimentalData:
             if warning is not None:
                 self.metadata["warnings"].append(warning)
 
+        elif self.file_format == "ascii":
+            # the image has already been scaled and oriented by the reader
+            data = self._ascii_scan["data"]
+
         else:
             data = self.dataset[channel].sel(dir=direction)
 
@@ -526,7 +600,7 @@ class ExperimentalData:
         self.line_flattening = "None"
 
     def get_extent(self):
-        if self.file_format == "anfatec":
+        if self.file_format in ("anfatec", "ascii"):
             # imshow expects the outer edges of the image rather than the
             # first and last pixel centers. the scan is already centered at 0
             return [-self.x_range_nm / 2, self.x_range_nm / 2, -self.y_range_nm / 2, self.y_range_nm / 2]

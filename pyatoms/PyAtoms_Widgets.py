@@ -6,6 +6,12 @@ Created on Mon Nov 15 14:45:06 2021
 
 Modification Log
 ----------------
+2026-12-27 - Jacob Gonzalez
+	- Added experimental image import support for Anfatec TXT and ASCII TXT/CSV files
+	- Updated channel and scan-direction selection based on the available image channels
+	- Added a calibration dialog for ASCII matrices with missing physical metadata
+	- Preserved the previously loaded experimental image when calibration is cancelled
+
 2026-09-03 - Jacob Gonzalez
 	- Stabilized Matplotlib plot geometry by disabling all the tight_layout() calls -> they were causing the real-space and FFT plots to shift between redraws
 	- Updated the raw STM drift coordinate grid to match the standard lattice sampling grid, which eliminated a half-pixel offset between undrifted and zero drift images
@@ -70,7 +76,7 @@ from .hexatoms import hexatoms, evaluateHexLatticeAtCoords
 from .squareatoms import squareatoms, evaluateSquareLatticeAtCoords
 from .stripes import stripes, evaluateStripesAtCoords
 from .moirelattice import moirelattice, calculateMoireWavelength, calculateMoireTwistAngle, calculateMoireLatticeConstant, calculateMixedMoireComponents
-from .experimental_data import ExperimentalData
+from .experimental_data import ExperimentalData, ASCIICalibrationRequired
 
 # Unicode chart for greek letters: https://unicode.org/charts/PDF/U0370.pdf
 # type '\u[CODE]'. Example: for alpha, it says 03B1, so type '\u03b1'
@@ -670,7 +676,7 @@ class SimulatorWidget(QWidget):
 		layout.setSpacing(6)
 
 		description = QLabel(
-			    "Import a Nanonis SXM, Gwyddion GWY or Anfatec TXT file for comparison with the simulated lattice. "
+			    "Import a Nanonis SXM, Gwyddion GWY, Anfatec TXT or ASCII TXT/CSV file for comparison with the simulated lattice. "
     			"You can also drag and drop a supported STM file anywhere onto the PyAtoms window."
 		)
 		description.setWordWrap(True)
@@ -787,10 +793,11 @@ class SimulatorWidget(QWidget):
 			self,
 			"Import experimental STM data",
 			os.getcwd(),
-			"STM data files (*.sxm *.gwy *.txt);;"
+			"STM data files (*.sxm *.gwy *.txt *.csv);;"
 			"Nanonis SXM files (*.sxm);;"
 			"Gwyddion files (*.gwy);;"
-			"Anfatec parameter files (*.txt)"
+			"Anfatec parameter files (*.txt);;"
+			"ASCII image matrices (*.txt *.csv)"
 		)
 
 		if filePath == "":
@@ -798,20 +805,147 @@ class SimulatorWidget(QWidget):
 
 		self.loadExperimentalFile(filePath)
 
+	def promptASCIICalibration(self, filePath, shape, calibration):
+		"""
+		ask the user for any missing physical calibration information
+		before loading an ascii image into the comparison mode
+		"""
+
+		ny, nx = shape
+
+		dialog = QDialog(self)
+		dialog.setWindowTitle("ASCII image calibration")
+		dialog.setMinimumWidth(360)
+
+		layout = QVBoxLayout(dialog)
+
+		description = QLabel(f"{os.path.basename(filePath)}\n{nx} x {ny} pixels\n\nEnter the physical calibration of the original image.")
+		description.setWordWrap(True)
+		layout.addWidget(description)
+
+		form = QFormLayout()
+
+		widthInput = QLineEdit(dialog)
+		heightInput = QLineEdit(dialog)
+
+		widthInput.setPlaceholderText("Required")
+		heightInput.setPlaceholderText("Required")
+
+		# prefill the fields if the header contains physical scan dimensions
+		if calibration["width_nm"] is not None:
+			widthInput.setText(str(calibration["width_nm"]))
+
+		if calibration["height_nm"] is not None:
+			heightInput.setText(str(calibration["height_nm"]))
+
+		form.addRow("Scan width (nm):", widthInput)
+		form.addRow("Scan height (nm):", heightInput)
+
+		# allow a custom unit since the matrix may represent something other
+		# than topography or current
+		unitInput = QComboBox(dialog)
+		unitInput.setEditable(True)
+		unitInput.addItems(["m", "nm", "pm", "Å", "µm", "A", "nA", "pA", "V", "mV", "S", "nS", "a.u.", "1"])
+
+		if calibration["value_unit"] is None:
+			unitInput.setCurrentIndex(-1)
+			unitInput.lineEdit().setPlaceholderText("Select or enter a unit")
+		else:
+			unitInput.setCurrentText(calibration["value_unit"])
+
+		form.addRow("Value unit:", unitInput)
+
+		channelInput = QLineEdit(calibration["channel"] or "", dialog)
+		channelInput.setPlaceholderText("Image")
+		form.addRow("Channel:", channelInput)
+
+		directionInput = QComboBox(dialog)
+		directionInput.addItems(["unspecified", "forward", "backward"])
+		directionInput.setCurrentText(calibration["direction"] or "unspecified")
+		form.addRow("Scan direction:", directionInput)
+
+		# the first stored row is not necessarily the top of an ascii image
+		# leave the orientation unselected unless the header specifies it
+		rowInput = QComboBox(dialog)
+		rowInput.addItem("Select orientation", None)
+		rowInput.addItem("Top of image", "top")
+		rowInput.addItem("Bottom of image", "bottom")
+
+		if calibration["first_row"] is not None:
+			rowInput.setCurrentIndex(rowInput.findData(calibration["first_row"]))
+
+		form.addRow("First stored row:", rowInput)
+
+		layout.addLayout(form)
+
+		buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, dialog)
+		buttons.button(QDialogButtonBox.Ok).setText("Import")
+		layout.addWidget(buttons)
+
+		result = None
+
+		def acceptCalibration():
+			nonlocal result
+
+			try:
+				width = float(widthInput.text())
+				height = float(heightInput.text())
+
+				if not np.all(np.isfinite([width, height])) or min(width, height) <= 0:
+					raise ValueError()
+
+			except ValueError:
+				QMessageBox.warning(dialog, "Invalid scan dimensions", "Enter a finite positive width and height in nm.")
+				return
+
+			unit = unitInput.currentText().strip()
+			firstRow = rowInput.currentData()
+
+			if not unit:
+				QMessageBox.warning(dialog, "Missing value unit", "Specify the image value unit or select a.u. for arbitrary units.")
+				return
+
+			if firstRow not in ("top", "bottom"):
+				QMessageBox.warning(dialog, "Missing orientation", "Select whether the first stored row is the top or bottom of the image.")
+				return
+
+			result = {"width_nm": width, "height_nm": height, "value_unit": unit,
+					  "channel": channelInput.text().strip() or "Image",
+					  "direction": directionInput.currentText(), "first_row": firstRow}
+
+			dialog.accept()
+
+		buttons.accepted.connect(acceptCalibration)
+		buttons.rejected.connect(dialog.reject)
+
+		dialog.exec()
+
+		return result
+
 	def loadExperimentalFile(self, filePath):
 		if not filePath:
 			return False
 
-		if not filePath.lower().endswith((".sxm", ".gwy", ".txt")):
+		if not filePath.lower().endswith((".sxm", ".gwy", ".txt", ".csv")):
 			QMessageBox.warning(
 				self,
 				"Unsupported file",
-				"PyAtoms currently supports Nanonis .sxm, Gwyddion .gwy and Anfatec .txt parameter files for experimental data."
+				"PyAtoms supports Nanonis SXM, Gwyddion GWY, Anfatec TXT and ASCII TXT/CSV image matrices."
 			)
 			return False
 
 		try:
-			experimentalData = ExperimentalData(filePath)
+			try:
+				experimentalData = ExperimentalData(filePath)
+
+			except ASCIICalibrationRequired as pending:
+				calibration = self.promptASCIICalibration(filePath, pending.data.shape, pending.calibration)
+
+				if calibration is None:
+					return False
+
+				# use the matrix that was already parsed before showing the dialog
+				experimentalData = ExperimentalData(filePath, ascii_calibration=calibration, ascii_matrix=(pending.data, pending.metadata))
 
 			# the topography channel is usually Z for Nanonis and Topo for Anfatec
 			if "Z" in experimentalData.channels:
