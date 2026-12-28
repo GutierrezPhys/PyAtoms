@@ -113,7 +113,7 @@ PyAtoms can also be run directly from the source code.
 ## Known issues and compatibility
 
 - PyQt5 and PyQt6 are supported through QtPy (since 02-Sep-2026). PyQt6 is installed by default when installing PyAtoms through pip.
-- The standalone Windows and macOS installers have not yet been updated for v2.1.3. Use the pip or source installation instructions above.
+- The standalone Windows and macOS installers have not yet been updated for v2.1.4. Use the pip or source installation instructions above.
 
 ### For Windows users:
 - Make sure python is installed and that its path is set in your environment
