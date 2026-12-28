@@ -1,0 +1,59 @@
+# of layers: Bilayer, Moiré mode: Simple
+eta: 0.294711749698 (relative strength of sum vs product of sublattices)
+xi: 1.0 (ratio of layer distance, d, to decay length, λ)
+Pix: 256 x 256
+L (nm): 4.39873007813
+Image center offset (nm,nm): (-0.331679960451, 0.325455954338)
+Image offset angle: 17.82758481
+Low pass filter: False
+Sigma (real pix): 0.0
+
+--------------------------------
+Lattice 1:
+--------------------------------
+Hexagonal
+a (nm): 0.694059980028
+e11: -0.0062820619065
+e12: -0.00433139592658
+e22: 0.0062820619065
+Strain frame 1: Global image axes
+Alpha1: 0.329502877173
+Beta1: 0.670497122827
+Origin1: B-site
+
+--------------------------------
+Lattice 2:
+--------------------------------
+Hexagonal
+b (nm): 0.347029990014
+d11: -0.0062820619065
+d12: -0.00433139592658
+d22: 0.0062820619065
+Strain frame 2: Global image axes
+Alpha2: 1.0
+Beta2: 0.0
+Origin2: B-site
+Twist angle (btwn lattice 1 & 2): 0.0
+
+--------------------------------
+Lattice 3:
+--------------------------------
+Hexagonal
+c (nm): 0.246
+f11: 0
+f12: 0
+f22: 0
+Strain frame 3: Local lattice axes
+Alpha3: 1
+Beta3: 0
+Origin3: Hollow
+Twist angle (btwn lattice 2 & 3): 0
+
+--------------------------------
+Estimated time to take STM topography: 0h 1min 52 s
+Tip scanner speed: 20 nm/s
+Drift enabled: False
+Drift velocity (nm/s): (0.0, 0.0)
+Fast scan direction: Horizontal
+Estimated time to take spectroscopy map: 0days 18h 14min
+Time per spectra: 1 s

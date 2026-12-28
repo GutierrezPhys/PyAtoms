@@ -1,6 +1,6 @@
 # PyAtoms benchmarks
 
-Notebooks used for the moiré wavelength validation and computational performance benchmarks in the manuscript.
+Notebooks used for the moiré wavelength validation, computational performance benchmarks and experimental STM comparisons in the manuscript.
 
 ## Setup
 
@@ -27,3 +27,13 @@ Run `moire/moire_validation.ipynb`. The notebook checks the calculator against a
 Run `performance/performance_benchmark.ipynb` to time PyAtoms on your machine. The individual timings, summary and environment information go into a timestamped folder under `performance/results/`.
 
 The original Windows benchmark used PyAtoms 2.1.3 and is kept separate from new runs with 2.1.4. The archived summary was recovered from the displayed notebook output, rounded to six decimal places in seconds. The individual timing measurements are not included in the original archive. See `original_performance_environment.json` for the original environment and commit.
+
+## Experimental STM comparison
+
+Run `experimental/experimental_validation.ipynb` to regenerate the simulations and compare them against the experimental STM images used in the manuscript.
+
+The three comparisons include a graphite moiré lattice, a 3 x 3 CDW in NbSe2 and a strain-induced 2 x 2 CDW in NbSe2.
+
+The experimental images, simulation parameters and original line profiles are included in `experimental/data/`. The notebook applies the experimental image processing, regenerates the simulations, extracts the line profiles and calculates the normalized RMSE.
+
+The numerical results are saved in `experimental/results/`.
