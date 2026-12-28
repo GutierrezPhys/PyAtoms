@@ -1,0 +1,15 @@
+{
+  "Operating system": "Windows-11-10.0.26300-SP0",
+  "Processor": "AMD64 Family 26 Model 36 Stepping 0, AuthenticAMD",
+  "Logical processors": 24,
+  "Python": "3.14.3",
+  "NumPy": "2.5.2",
+  "SciPy": "1.18.1",
+  "PyAtoms version metadata": "2.1.3",
+  "Source location": "Local PyAtomsv2 checkout (absolute personal path omitted)",
+  "Git commit": "dbdc6327030dfa7574796af49b4521afa51489dd",
+  "Data provenance": "Extracted from the saved output of the original performance.ipynb. The corresponding timing summary was displayed to six decimal places in seconds. The individual 105 timings are not embedded in the notebook.",
+  "Warmups per configuration": 1,
+  "Timed repetitions per configuration": 7,
+  "Random seed": 42
+}

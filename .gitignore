@@ -24,3 +24,5 @@ test-results/
 test-results-wheel/
 .ipynb_checkpoints/
 .venv/
+
+benchmarks/**/results/
