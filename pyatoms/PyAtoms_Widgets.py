@@ -8410,6 +8410,10 @@ class SimulatorWidget(QWidget):
 		# keep the complex FFT for 2D FFT filtering
 		self.fft_complex = npf.fftshift(npf.fft2(self.Z - np.mean(np.mean(self.Z))))
 
+		# rebuild saved selections on the new FFT grid before using the filtered image
+		if self.fft_selections:
+			self.buildFFTMask()
+
 		if self.drift_bool == True:
 			self.fftZ = np.abs(self.fft_complex)
 			self.fftZ = mat2gray(self.fftZ)
