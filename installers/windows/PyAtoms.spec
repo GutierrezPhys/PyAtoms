@@ -1,8 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_data_files, collect_entry_point, copy_metadata
 
-datas = []
-datas += collect_data_files('pyatoms')
+# include the pyatoms logo and package metadata
+datas = collect_data_files('pyatoms')
+datas += copy_metadata('pyatoms-spm')
+
+# gwyfile uses importlib metadata to get its version when imported
+datas += copy_metadata('gwyfile')
+
+# xarray discovers the nanonis reader through its backend entry points
+# so we need to include both the backend modules and their metadata
+backend_datas, backend_imports = collect_entry_point('xarray.backends')
+datas += backend_datas
 
 
 a = Analysis(
@@ -10,7 +19,7 @@ a = Analysis(
     pathex=['.'],
     binaries=[],
     datas=datas,
-    hiddenimports=[],
+    hiddenimports=backend_imports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

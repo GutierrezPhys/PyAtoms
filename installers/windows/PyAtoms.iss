@@ -4,6 +4,11 @@
 ;
 ; Modification Log
 ; ------------------
+; 2026-12-28 - Jacob Gonzalez
+;   - Updated installer version to 2.1.4
+;   - Updated paths for version-specific standalone builds
+;   - Restricted installation to x64-compatible Windows systems
+;
 ; 2026-09-03 - Jacob Gonzalez
 ;   - Updated installer version to 1.0.3
 ;
@@ -11,7 +16,7 @@
 ;   - Added Inno Setup configuration for standalne Windows installation
 
 #define MyAppName "PyAtoms"
-#define MyAppVersion "1.0.3"
+#define MyAppVersion "2.1.4"
 #define MyAppExeName "PyAtoms.exe"
 
 [Setup]
@@ -26,9 +31,10 @@ DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
 
-SourceDir=..\..\standalone_dist\PyAtoms
-OutputDir=..\..\installer_output
+SourceDir=..\..\standalone_dist\{#MyAppVersion}\PyAtoms
+OutputDir=..\..\..\installer_output
 OutputBaseFilename=PyAtoms-Setup-{#MyAppVersion}
 
 Compression=lzma2
