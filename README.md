@@ -11,7 +11,7 @@ Simulates scanning probe microscopy (SPM) images. Please read our preprint descr
 - Local and global homogeneous strain, relative lattice rotation, and simulated STM scan drift
 - Forward and inverse moiré calculations
 - Gaussian low-pass filtering and selective 2D FFT filtering
-- Import, processing, and side-by-side comparison of experimental STM data
+- Import, processing, and side-by-side comparison of experimental STM data (Nanonis, Gwyddion, Anfatec, and ASCII image matrices)
 - Interactive line profiles with adjustable averaging width and CSV export
 - SPM image and spectroscopy map time estimators, simulation image export, and settings import
 
@@ -238,7 +238,10 @@ Note that many simulation parameter fields accept typical mathematical operation
     - Inverse calculation: Select the layer pair, enter three of the four parameters (two lattice constants, relative twist angle, and moiré wavelength), leave one blank, and click `Calculate missing value`. The scalar inverse calculation is intended for lattices of the same symmetry. Click `Apply result` to transfer an unambiguous result to the simulation; the inverse twist angle specifies a magnitude.
 
 10. Experimental STM data
-    - Click `Import STM file`, or drag and drop a supported file onto the PyAtoms window. Nanonis `.sxm` and Gwyddion `.gwy` image files are supported.
+    - Click `Import STM file`, or drag and drop a supported file onto the PyAtoms window.
+    - Supported formats include Nanonis `.sxm` files, Gwyddion `.gwy` files, Anfatec `.txt` parameter files with associated `.int` image files, and ASCII image matrices (`.txt` and `.csv`).
+    - When importing Anfatec data, keep the parameter file and its associated image files in the same directory and select the parameter file.
+    - For ASCII image matrices, PyAtoms reads the physical calibration from the header when available. Otherwise, enter the physical scan width and height, signal units, and row orientation in the calibration dialog before importing the image.
     - Select the channel and scan direction from the available data. The experimental real-space image and FFT are shown alongside the simulation.
     - `Leveling`: None, Mean, or Plane. `Line flattening`: None, Mean, Median, or Linear. These operations process the experimental image for comparison; the source file is not changed.
     - `FFT window`: Choose None or Hann to control edge-related spectral leakage in the comparison FFT display. `FFT scale`: Linear or Log to change the displayed Fourier magnitude scaling. These comparison FFT settings do not replace the underlying real-space data used for selective FFT reconstruction.
@@ -260,6 +263,16 @@ Note that many simulation parameter fields accept typical mathematical operation
     ![Comparison of experimental and simulated line profiles](https://github.com/user-attachments/assets/e5f2401b-c979-4cfd-8a2c-a022bec72df6)
 
     *Comparison of normalized line profiles extracted along the same real-space path in the experimental and simulated 2×2 CDW images.*
+
+## Benchmarking
+
+The notebooks and experimental data used for the numerical benchmarking in the manuscript are available in the [benchmarks](benchmarks/) directory.
+
+- [Moiré wavelength validation](benchmarks/moire/): Comparison of analytical moiré wavelengths with the wavelengths extracted from simulated images.
+- [Computational performance](benchmarks/performance/): Execution time benchmarks for single-, bi- and trilayer simulations at different image resolutions.
+- [Experimental STM comparison](benchmarks/experimental/): Comparison of simulated and experimental line profiles for graphite moiré lattices, 3×3 CDWs in NbSe2, and strain-induced 2×2 CDWs in NbSe2.
+
+See the [benchmarking instructions](benchmarks/README.md) for information on reproducing these results.
 
 
 ## Examples
