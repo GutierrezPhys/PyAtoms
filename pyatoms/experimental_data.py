@@ -7,6 +7,12 @@ Created on Sep 23 2026
 
 Modification Log
 ----------------
+2026-12-27 - Jacob Gonzalez
+    - Added support for legacy Anfatec experimental data
+    - Added header detection for Anfatec TXT parameter files
+    - Added loading of associated INT image channels
+    - Preserved physical scan dimensions using pixel-centered coordinates
+
 2026-10-01 - Jacob Gonzalez
     - Added Gwyddion GWY experimental data support
     - Added file-content detection so GWY files with an .sxm extension
@@ -34,6 +40,8 @@ if "long" not in np.__dict__:
 import xarray as xr
 import gwyfile
 
+from .anfatec_reader import read_anfatec_header, read_anfatec_channel
+
 class ExperimentalData:
     def __init__(self, file_path):
         self.file_path = file_path
@@ -46,6 +54,9 @@ class ExperimentalData:
         self._gwy_container = None
         self._gwy_fields = {}
         self._gwy_field_ids = {}
+
+        # anfatec specific storage
+        self._anfatec_scan = None
 
         self.channels = []
         self.directions = []
@@ -65,6 +76,9 @@ class ExperimentalData:
         if self._is_gwyddion_file():
             self.file_format = "gwyddion"
             self._load_gwyddion()
+        elif self._is_anfatec_file():
+            self.file_format = "anfatec"
+            self._load_anfatec()
         else:
             self.file_format = "nanonis"
             self._load_nanonis()
@@ -82,14 +96,43 @@ class ExperimentalData:
 
         return magic == b"GWYP"
 
+    def _is_anfatec_file(self):
+        """
+        detects the anfatec parameter file by its header instead of just
+        the txt extension since we also have txt files that are exported images
+        """
+
+        with open(self.file_path, "rb") as file:
+            header = file.read(4096)
+
+        # some of the older parameter files have blank lines before ;ANFATEC
+        return header.lstrip().startswith(b";ANFATEC")
+
     def _set_coordinates(self, x_m, y_m):
         """
         store lateral coordinates in the centered nanometer convention that
         is used in pyatoms
         """
 
-        self.x_nm = np.asarray(x_m, dtype=float) * 1e9
-        self.y_nm = np.asarray(y_m, dtype=float) * 1e9
+        x_nm = np.asarray(x_m, dtype=float) * 1e9
+        y_nm = np.asarray(y_m, dtype=float) * 1e9
+
+        # need at least two pixels along each axis to calculate the FFT spacing
+        for coordinates in (x_nm, y_nm):
+            if coordinates.ndim != 1 or coordinates.size < 2:
+                raise ValueError("Experimental images must have at least 2 pixels along each axis.")
+
+            # also make sure the coordinates have valid, nonzero spacing
+            spacing = np.diff(coordinates)
+
+            if not np.all(np.isfinite(coordinates)) or not np.all(np.isfinite(spacing)):
+                raise ValueError("Experimental image coordinates must be finite.")
+
+            if not (np.all(spacing > 0) or np.all(spacing < 0)):
+                raise ValueError("Experimental image coordinates must have valid, nonzero spacing.")
+
+        self.x_nm = x_nm
+        self.y_nm = y_nm
 
         self.x_center_nm = (np.min(self.x_nm) + np.max(self.x_nm)) / 2
         self.y_center_nm = (np.min(self.y_nm) + np.max(self.y_nm)) / 2
@@ -110,8 +153,8 @@ class ExperimentalData:
 
         if not self.file_path.lower().endswith(".sxm"):
             raise ValueError(
-                "The selected file is neither a Gwyddion GWY file "
-                "nor a Nanonis .sxm file."
+                "The selected file is not a supported Gwyddion GWY, "
+                "Nanonis SXM, or Anfatec parameter file."
             )
 
         self.dataset = xr.open_dataset(self.file_path, engine="nanonis")
@@ -123,6 +166,38 @@ class ExperimentalData:
         self._set_coordinates(self.dataset["x"].values, self.dataset["y"].values)
 
         self.metadata = dict(self.dataset.attrs)
+
+    def _load_anfatec(self):
+        """
+        read the anfatec txt header and set up the channels and coordinates
+        in the same format as the other experimental data loaders
+
+        the actual int files are read later when a channel is selected
+        """
+
+        self._anfatec_scan = read_anfatec_header(self.file_path)
+
+        fields = self._anfatec_scan["fields"]
+
+        # the reader stores channels as (channel, direction) pairs
+        # there can be more than one direction per channel but we only want
+        # the channel name to appear once in the dropdown
+        self.channels = list(dict.fromkeys(channel for channel, direction in fields))
+
+        self.directions = [direction for direction in ("forward", "backward") if any(current_direction == direction for channel, current_direction in fields)]
+
+        # the reader already converts the lateral coordinates to meters
+        self._set_coordinates(self._anfatec_scan["x_m"], self._anfatec_scan["y_m"])
+
+        # the coordinate arrays contain the pixel centers so their span is
+        # one pixel smaller than the full scan range given in the txt header
+        self.x_range_nm = self._anfatec_scan["x_range_m"] * 1e9
+        self.y_range_nm = self._anfatec_scan["y_range_m"] * 1e9
+
+        self.metadata = dict(self._anfatec_scan["header"])
+        self.metadata["format"] = "Anfatec"
+        self.metadata["source_file"] = self.file_name
+        self.metadata["warnings"] = list(self._anfatec_scan["warnings"])
 
     def _load_gwyddion(self):
         """
@@ -247,6 +322,20 @@ class ExperimentalData:
 
         self._set_coordinates(x_m, y_m)
 
+    def get_available_directions(self, channel):
+        if channel not in self.channels:
+            return []
+
+        # different gwyddion channels might not have the same scan directions
+        if self.file_format == "gwyddion":
+            return [direction for direction in self.directions if (channel, direction) in self._gwy_fields]
+
+        # anfatec channels can also have different available scan directions
+        elif self.file_format == "anfatec":
+            return [direction for direction in self.directions if (channel, direction) in self._anfatec_scan["fields"]]
+
+        return self.directions.copy()
+
 
     def load_channel(self, channel="Z", direction="forward"):
         if channel not in self.channels:
@@ -287,6 +376,34 @@ class ExperimentalData:
 
             if field_metadata is not None:
                 self.metadata.update(dict(field_metadata))
+
+        elif self.file_format == "anfatec":
+            fields = self._anfatec_scan["fields"]
+            key = (channel, direction)
+
+            # not all channels necessarily have both forward and backward data
+            if key not in fields:
+                available_directions = [current_direction for current_channel, current_direction in fields if current_channel == channel]
+
+                raise ValueError(
+                    f"Direction '{direction}' is not available "
+                    f"for channel '{channel}'. "
+                    f"Available directions: {available_directions}"
+                )
+
+            # the reader handles scaling, missing pixels and the vertical flip
+            # so there is no need to repeat any of that here
+            data, warning = read_anfatec_channel(self._anfatec_scan, channel, direction)
+
+            self.metadata["channel_title"] = channel
+            self.metadata["channel_unit"] = fields[key]["unit"]
+
+            # start from the header warnings each time so switching channels
+            # does not carry over warnings from the previously selected image
+            self.metadata["warnings"] = list(self._anfatec_scan["warnings"])
+
+            if warning is not None:
+                self.metadata["warnings"].append(warning)
 
         else:
             data = self.dataset[channel].sel(dir=direction)
@@ -409,6 +526,11 @@ class ExperimentalData:
         self.line_flattening = "None"
 
     def get_extent(self):
+        if self.file_format == "anfatec":
+            # imshow expects the outer edges of the image rather than the
+            # first and last pixel centers. the scan is already centered at 0
+            return [-self.x_range_nm / 2, self.x_range_nm / 2, -self.y_range_nm / 2, self.y_range_nm / 2]
+
         return [
             float(np.min(self.x_display_nm)),
             float(np.max(self.x_display_nm)),

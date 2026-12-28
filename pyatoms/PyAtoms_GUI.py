@@ -518,7 +518,7 @@ class Window(QMainWindow):
             return
 
         # prefer a supported STM data file if several files were dropped
-        filePath = next((path for path in filePaths if path.lower().endswith((".sxm", ".gwy"))), filePaths[0])
+        filePath = next((path for path in filePaths if path.lower().endswith((".sxm", ".gwy", ".txt"))), filePaths[0])
 
         loaded = self.SimWidget.loadExperimentalFile(filePath)
 

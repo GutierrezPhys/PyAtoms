@@ -670,7 +670,7 @@ class SimulatorWidget(QWidget):
 		layout.setSpacing(6)
 
 		description = QLabel(
-			    "Import a Nanonis SXM or Gwyddion GWY file for comparison with the simulated lattice. "
+			    "Import a Nanonis SXM, Gwyddion GWY or Anfatec TXT file for comparison with the simulated lattice. "
     			"You can also drag and drop a supported STM file anywhere onto the PyAtoms window."
 		)
 		description.setWordWrap(True)
@@ -787,9 +787,10 @@ class SimulatorWidget(QWidget):
 			self,
 			"Import experimental STM data",
 			os.getcwd(),
-			"STM data files (*.sxm *.gwy);;"
+			"STM data files (*.sxm *.gwy *.txt);;"
 			"Nanonis SXM files (*.sxm);;"
-			"Gwyddion files (*.gwy)"
+			"Gwyddion files (*.gwy);;"
+			"Anfatec parameter files (*.txt)"
 		)
 
 		if filePath == "":
@@ -801,26 +802,34 @@ class SimulatorWidget(QWidget):
 		if not filePath:
 			return False
 
-		if not filePath.lower().endswith((".sxm", ".gwy")):
+		if not filePath.lower().endswith((".sxm", ".gwy", ".txt")):
 			QMessageBox.warning(
 				self,
 				"Unsupported file",
-				"PyAtoms currently supports Nanonis .sxm and Gwyddion .gwy files for experimental data."
+				"PyAtoms currently supports Nanonis .sxm, Gwyddion .gwy and Anfatec .txt parameter files for experimental data."
 			)
 			return False
 
 		try:
 			experimentalData = ExperimentalData(filePath)
 
+			# the topography channel is usually Z for Nanonis and Topo for Anfatec
 			if "Z" in experimentalData.channels:
 				channel = "Z"
+			elif experimentalData.file_format == "anfatec" and "Topo" in experimentalData.channels:
+				channel = "Topo"
 			else:
 				channel = experimentalData.channels[0]
 
-			if "forward" in experimentalData.directions:
+			availableDirections = experimentalData.get_available_directions(channel)
+
+			if not availableDirections:
+				raise ValueError("No scan directions are available for the selected channel.")
+
+			if "forward" in availableDirections:
 				direction = "forward"
 			else:
-				direction = experimentalData.directions[0]
+				direction = availableDirections[0]
 
 			experimentalData.load_channel(channel, direction)
 
@@ -828,12 +837,15 @@ class SimulatorWidget(QWidget):
 			QMessageBox.critical(
 				self,
 				"Experimental data import error",
-				"The SXM file could not be loaded.\n\n" + str(error)
+				"The experimental file could not be loaded.\n\n" + str(error)
 			)
 			return False
 
 		self.experimental_data = experimentalData
 		self.experimental_file_path = filePath
+
+		# start with the full view whenever a new scan is imported
+		self._experimental_view_key = None
 
 		# populate the dropdowns without triggering their callbacks while they are being filled
 		self.experimental_channel_dropdown.blockSignals(True)
@@ -844,7 +856,7 @@ class SimulatorWidget(QWidget):
 		self.experimental_channel_dropdown.setCurrentText(channel)
 
 		self.experimental_direction_dropdown.clear()
-		self.experimental_direction_dropdown.addItems(experimentalData.directions)
+		self.experimental_direction_dropdown.addItems(availableDirections)
 		self.experimental_direction_dropdown.setCurrentText(direction)
 
 		self.experimental_channel_dropdown.blockSignals(False)
@@ -993,8 +1005,17 @@ class SimulatorWidget(QWidget):
 		channel = self.experimental_channel_dropdown.currentText()
 		direction = self.experimental_direction_dropdown.currentText()
 
-		if channel == "" or direction == "":
+		if channel == "":
 			return
+
+		availableDirections = self.experimental_data.get_available_directions(channel)
+
+		if not availableDirections:
+			return
+
+		# keep the current direction if the new channel has it, otherwise pick an available one
+		if direction not in availableDirections:
+			direction = "forward" if "forward" in availableDirections else availableDirections[0]
 
 		leveling = self.experimental_leveling_dropdown.currentText()
 		lineFlattening = self.experimental_line_flatten_dropdown.currentText()
@@ -1010,6 +1031,32 @@ class SimulatorWidget(QWidget):
 				"The selected experimental data could not be loaded.\n\n" + str(error)
 			)
 			return
+
+		finally:
+			# keep both dropdowns consistent with the loaded data without triggering another update
+			loadedChannel = self.experimental_data.channel
+			loadedDirection = self.experimental_data.direction
+
+			self.experimental_channel_dropdown.blockSignals(True)
+			self.experimental_direction_dropdown.blockSignals(True)
+
+			try:
+				self.experimental_channel_dropdown.setCurrentText(loadedChannel)
+
+				self.experimental_direction_dropdown.clear()
+				self.experimental_direction_dropdown.addItems(self.experimental_data.get_available_directions(loadedChannel))
+				self.experimental_direction_dropdown.setCurrentText(loadedDirection)
+
+			finally:
+				self.experimental_channel_dropdown.blockSignals(False)
+				self.experimental_direction_dropdown.blockSignals(False)
+
+		# update the scan dimensions in case the new channel has a different resolution
+		self.experimental_status_label.setText(
+			f"{self.experimental_data.file_name}\n"
+			f"{self.experimental_data.nx} x {self.experimental_data.ny} pixels    "
+			f"{self.experimental_data.x_range_nm:.3f} x {self.experimental_data.y_range_nm:.3f} nm"
+		)
 
 		self.updateExperimentalPlot()
 		self.refreshExperimentalLineProfileData()
@@ -1271,6 +1318,39 @@ class SimulatorWidget(QWidget):
 		if image is None:
 			return
 
+		# save the current view before clearing the figures
+		view_key = (image.shape, tuple(self.experimental_data.get_extent()))
+
+		real_limits = None
+		fft_limits = None
+
+		# only keep the bounds if we're still working on the same image grid
+		if getattr(self, "_experimental_view_key", None) == view_key:
+
+			if getattr(self, "experimental_ax", None) in self.experimental_figure.axes:
+				real_limits = (self.experimental_ax.get_xlim(), self.experimental_ax.get_ylim())
+
+			if getattr(self, "experimental_fft_ax", None) in self.experimental_fft_figure.axes:
+				fft_limits = (self.experimental_fft_ax.get_xlim(), self.experimental_fft_ax.get_ylim())
+
+		# check whether the user manually changed the colorbar limits
+		real_clim = None
+		fft_clim = None
+
+		if getattr(self, "_experimental_view_key", None) == view_key:
+
+			if getattr(self, "_experimental_contrast_channel", None) == self.experimental_data.channel:
+				current_clim = self.experimental_image_plot.get_clim()
+
+				if current_clim != getattr(self, "_experimental_auto_clim", None):
+					real_clim = current_clim
+
+			if getattr(self, "_experimental_fft_vmax", None) == self.vmax_fft:
+				current_clim = self.experimental_fft_plot.get_clim()
+
+				if current_clim != getattr(self, "_experimental_fft_auto_clim", None):
+					fft_clim = current_clim
+
 		# real-space image
 		self.experimental_figure.clear()
 
@@ -1342,6 +1422,18 @@ class SimulatorWidget(QWidget):
 
 		fftColorbar.ax.tick_params(width=0.5)
 
+		# keep track of the automatic limits before restoring any manual changes
+		self._experimental_auto_clim = self.experimental_image_plot.get_clim()
+		self._experimental_fft_auto_clim = self.experimental_fft_plot.get_clim()
+		self._experimental_contrast_channel = self.experimental_data.channel
+		self._experimental_fft_vmax = self.vmax_fft
+
+		if real_clim is not None:
+			self.experimental_image_plot.set_clim(*real_clim)
+
+		if fft_clim is not None:
+			self.experimental_fft_plot.set_clim(*fft_clim)
+
 		# show the experimental low-pass filter width in reciprocal space
 		if (
 			self.experimental_lowpass_enabled
@@ -1360,6 +1452,27 @@ class SimulatorWidget(QWidget):
 		self.drawExperimentalFFTSelections()
 
 		self.redrawExperimentalLineProfiles()
+
+		# reset the toolbar history since we just made new axes
+		self.experimental_toolbar.update()
+		self.experimental_fft_toolbar.update()
+
+		# save the full image bounds so the home button still works
+		self.experimental_toolbar.push_current()
+		self.experimental_fft_toolbar.push_current()
+
+		# restore the zoom from before the image was updated
+		if real_limits is not None:
+			self.experimental_ax.set_xlim(real_limits[0])
+			self.experimental_ax.set_ylim(real_limits[1])
+			self.experimental_toolbar.push_current()
+
+		if fft_limits is not None:
+			self.experimental_fft_ax.set_xlim(fft_limits[0])
+			self.experimental_fft_ax.set_ylim(fft_limits[1])
+			self.experimental_fft_toolbar.push_current()
+
+		self._experimental_view_key = view_key
 
 		self.experimental_canvas.draw_idle()
 		self.experimental_fft_canvas.draw_idle()
@@ -1542,12 +1655,14 @@ class SimulatorWidget(QWidget):
 				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
 			# Checking for errors in the input before assigning self.pix to the input, to avoid the program crashing if input is complex number/typo
 			pix_temp = eval(self.pix_input.text())
-			if pix_temp >= 8192:
+
+			# validate before changing self.pix so bad inputs dont mess up the current image
+			if isinstance(pix_temp, (bool, np.bool_)) or not isinstance(pix_temp, (int, float, np.integer, np.floating)):
 				raise ValueError
-			elif type(pix_temp) == complex:
+			elif not np.isfinite(pix_temp) or not 2 <= pix_temp < 8192 or pix_temp != int(pix_temp):
 				raise ValueError
 			else:
-				self.pix = eval(self.pix_input.text())
+				self.pix = int(pix_temp)
 				self.pix_SliderLabel.setText(' pix')
 				self.pix_input.setPlaceholderText(str(self.pix))
 				self.updateSigma()
@@ -1566,7 +1681,7 @@ class SimulatorWidget(QWidget):
 			# if self.pix >= 8192:
 			# self.pix_error.setText('Number of pixels exceeds 8192. Please enter a smaller number.')
 			# else:
-			self.pix_error.setText("Type in a valid number or numerical expression. Make sure the number of pixels does not exceed 8192")
+			self.pix_error.setText("Type in a whole number or numerical expression between 2 and 8191.")
 
 			self.pix_error.setInformativeText("Your input for pix is: " +  str(self.pix_input.text()))
 			self.pix_error.setIcon(QMessageBox.Warning)
@@ -1579,14 +1694,14 @@ class SimulatorWidget(QWidget):
 
 			# Checking for errors in the input before assigning self.L to the input, to avoid the program crashing if input is complex number/typo
 			L_temp = eval(self.L_input.text())
-			if L_temp >= 8192:
-				raise ValueError
-			elif type(L_temp) == complex:
-				raise ValueError
 
-
+			# make sure the image length is positive and finite before updating it
+			if isinstance(L_temp, (bool, np.bool_)) or not isinstance(L_temp, (int, float, np.integer, np.floating)):
+				raise ValueError
+			elif not np.isfinite(L_temp) or not 0 < L_temp < 8192:
+				raise ValueError
 			else:
-				self.L = eval(self.L_input.text())
+				self.L = float(L_temp)
 				self.L_input.setPlaceholderText(str(self.L))
 				self.L_Label.setText(' nm')
 				self.updateSigma()
@@ -1602,7 +1717,7 @@ class SimulatorWidget(QWidget):
 			# Pop up button syntax: https://pythonprogramminglanguage.com/pyqt5-message-box/
 			self.L_error = QMessageBox()
 			self.L_error.setWindowTitle("Error")
-			self.L_error.setText("Type in a number or numerical expression.")
+			self.L_error.setText("Type in a positive number or numerical expression smaller than 8192 nm.")
 			self.L_error.setInformativeText("Your input for L is: " +  str(self.L_input.text()))
 			self.L_error.setIcon(QMessageBox.Warning)
 			self.L_error.setStandardButtons(QMessageBox.Retry)
@@ -8407,6 +8522,17 @@ class SimulatorWidget(QWidget):
 
 		self.Z = self.applyRawDrift(self.Z_ideal)
 
+		# single layers dont go through moirelattice so we need to filter them here
+		single_lowpass = self.moireBtn == 'Single' and self.filter_bool and self.sigma > 0
+
+		if single_lowpass:
+			self.Z = gaussian_filter(self.Z, self.sigma, mode='mirror')
+
+			if np.ptp(self.Z) > 0:
+				self.Z = mat2gray(self.Z)
+			else:
+				self.Z = np.zeros_like(self.Z)
+
 		# keep the complex FFT for 2D FFT filtering
 		self.fft_complex = npf.fftshift(npf.fft2(self.Z - np.mean(np.mean(self.Z))))
 
@@ -8414,9 +8540,14 @@ class SimulatorWidget(QWidget):
 		if self.fft_selections:
 			self.buildFFTMask()
 
-		if self.drift_bool == True:
+		# recalculate the displayed FFT if drift or single layer filtering changed the image
+		if self.drift_bool == True or single_lowpass:
 			self.fftZ = np.abs(self.fft_complex)
-			self.fftZ = mat2gray(self.fftZ)
+
+			if np.ptp(self.fftZ) > 0:
+				self.fftZ = mat2gray(self.fftZ)
+			else:
+				self.fftZ = np.zeros_like(self.fftZ)
 
 
 		# Create an axis for plotting - the matplotlib gridspec figure was defined in self.__init__ in the GUI app
@@ -10166,7 +10297,11 @@ class SimulatorWidget(QWidget):
 
 				finiteMask = np.isfinite(experimentalDisplay)
 
-				if np.any(finiteMask):
+				# only rescale automatically if the user hasnt changed the contrast
+				current_clim = self.experimental_image_plot.get_clim()
+				auto_clim = getattr(self, "_experimental_auto_clim", current_clim)
+
+				if np.any(finiteMask) and current_clim == auto_clim:
 					expMin = np.min(
 						experimentalDisplay[finiteMask]
 					)
@@ -10180,6 +10315,8 @@ class SimulatorWidget(QWidget):
 							expMin,
 							expMax
 						)
+
+						self._experimental_auto_clim = self.experimental_image_plot.get_clim()
 
 		# update stored line profiles to match the currently displayed FFT-filtered data
 		self.refreshSimulationLineProfileData()
