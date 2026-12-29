@@ -1,7 +1,7 @@
 # PyAtoms
 
 
-Simulates scanning probe microscopy (SPM) images. Please read our preprint describing PyAtoms: <a href="https://arxiv.org/abs/2412.18332" target="__blank" rel="noopener noreferrer"> https://arxiv.org/abs/2412.18332. </a>
+Simulates scanning probe microscopy (SPM) images. Please [cite our paper](#citation) if you use PyAtoms in your research.
 
 (Formerly named: SPM Simulator, Atom Simulator)
 
@@ -18,8 +18,24 @@ Simulates scanning probe microscopy (SPM) images. Please read our preprint descr
 
 ![image](https://github.com/user-attachments/assets/a84ece07-8a82-46be-b27d-05cc498e37b8)
 
+## Citation
 
-### Dependencies:
+Our prepint describing PyAtoms is available on [arXiv](https://arxiv.org/abs/2412.18332). The corresponding BibTeX entry is provded below.
+
+```bibtex
+@misc{prado_pyatoms,
+  title = {{PyAtoms}: An interactive tool for simulating atomic scanning tunneling microscopy images of {2D} materials, moiré systems and superlattices},
+  author = {Prado, Asari G. and González, Jacob and Mandigo-Stoba, Morgaine I. and Wey, Kuan-Yu and Nekarae, Setayesh and Enriquez-Ibarra, Abraham and Bañuelos, Sarah and Nguyen, Andrew and Gutiérrez, Christopher},
+  eprint = {2412.18332},
+  archivePrefix = {arXiv},
+  primaryClass = {cond-mat.mes-hall},
+  doi = {10.48550/arXiv.2412.18332},
+  url = {https://arxiv.org/abs/2412.18332}
+}
+```
+
+
+## Dependencies:
 - Python 3.10 or newer
 - NumPy
 - Matplotlib
