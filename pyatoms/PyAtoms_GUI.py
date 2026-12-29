@@ -6,6 +6,11 @@ Created on Mon Nov 15 14:45:06 2021
 
 Modification Log
 ----------------
+2026-12-28 - Jacob Gonzalez
+    - Removed unused simulation and matplotlib imports
+    - Updated the instructions for launching PyAtoms
+    - Removed remaining references to the inactive Spotify feature
+
 2026-12-27 - Jacob Gonzalez
     - Extended drag-and-drop support to Anfatec parameter files and ASCII TXT/CSV image matrices
 
@@ -16,35 +21,16 @@ Modification Log
 
 import sys
 import time
-
-import numpy as numpy
-
 from pathlib import Path
-
-from matplotlib.gridspec import GridSpec
-import matplotlib.pyplot as plt
 
 # PyQT imports for creating widgets/etc
 from qtpy.QtWidgets import * #QApplication, QSplashScreen, QProgressBar, QWidget, QLabel, QPushButton, QSpinBox, QMenu, QComboBox, QMainWindow, QHBoxLayout, QVBoxLayout, QSlider, QGroupBox, QGridLayout, QRadioButton, QDialog, QLineEdit, QInputDialog
 from qtpy.QtCore import * #Qt
 from qtpy.QtGui import * #QPainter, QColor, QPixmap, QFont
 
-
-# THESE TWO ARE FOR EMBEDDING MATPLOTLIB PLOTS INTO PYQT5 GUIs
-from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-# FigureCanvasQTAgg : It will provide the canvas for the figure
-# NavigationToolbar2QT : It will provide the tool bar for the matplotlib figs (zooming in, panning, saving image, etc)
-# https://www.geeksforgeeks.org/how-to-embed-matplotlib-graph-in-pyqt5/
-
-
-
-
-# IMPORT OTHER FILES:
+# import the simulator wwidget which creates the controls and plots
 from .PyAtoms_Widgets import SimulatorWidget
-from .hexatoms import hexatoms
-from .squareatoms import squareatoms
-from .moirelattice import moirelattice
+
 
 
 # main window
@@ -559,17 +545,13 @@ if hasattr(Qt, 'AA_EnableHighDpiScaling'):
 if hasattr(Qt, 'AA_UseHighDpiPixmaps'):
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
     
-# To run, go to the file path location in terminal and type  'python PyAtoms_GUI.py'
-# driver code
-# if __name__ == '__main__':  # this won't be run when imported... https://stackoverflow.com/questions/6523791/why-is-python-running-my-module-when-i-import-it-and-how-do-i-stop-it
-                            # # code here will only run when you invoke 'python main.py'
+# run with python -m pyatoms.PyAtoms_GUI or use the pyatoms command after installation
 
 def main():
-    # creating apyqt5 application
+    # creating the qt application
     app = QApplication(sys.argv)
 
     # Create splash screen (loading screen) from https://gist.github.com/345161974/8897f9230006d51803c987122b3d4f17
-    # splash_pix = QPixmap("HH.png")
     # splash_pix = QPixmap("logo_magma_Small.png")
 
     logo_path = Path(__file__).resolve().parent / "logo_magma_Small.png"

@@ -3,14 +3,7 @@ import numpy as np
 from numpy import fft as npf
 from numpy import cos as cos
 from numpy import sin as sin
-
-from numpy import tan as tan
-from numpy import arcsin as arcsin
-from numpy import arccos as arccos
-from numpy import arctan as arctan
-
 from numpy import sqrt as sqrt
-from numpy import log as log
 from numpy import pi as pi
 from numpy import exp as exp
 

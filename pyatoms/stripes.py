@@ -10,15 +10,6 @@ import numpy as np
 from numpy import fft as npf
 from numpy import cos as cos
 from numpy import sin as sin
-from numpy import tan as tan
-from numpy import arcsin as arcsin
-from numpy import arccos as arccos
-from numpy import arctan as arctan
-
-from numpy import sqrt as sqrt
-from numpy import log as log
-from numpy import pi as pi
-
 
 def stripes(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local lattice axes"):
     """
@@ -31,16 +22,16 @@ def stripes(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local latti
 
     args:
     pix [int]: number of pixels, e.g. 256
-    L [float]: lenght of simulated image in nanometers
+    L [float]: length of simulated image in nanometers
     a [float]: stripe periodicity/wavelength in nanometers
     theta [degrees]: angle used to rotate the modulation
     e11, e12, e22 [float]: strain tensor elements
     center: [X0, Y0] center/offset of the modulation
-    strain_frame [str]: "Local lattice axes" or "Global lattice axes"
+    strain_frame [str]: "Local lattice axes" or "Global image axes"
     """
   
 
-    # create a meshgrid of 'pix' number of points, values from 0 --> L
+    # create a meshgrid of 'pix' points along each axis with spacing L/(pix-1)
     xx = np.arange(-(pix//2),(pix-1)//2 + 1)*L/(pix-1) 
     [X,Y] = np.meshgrid(xx,xx)
     
@@ -76,11 +67,11 @@ def evaluateStripesAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_frame 
     k_strained = np.matmul(k_unstrained, reciprocal_strain)
 
 
-    ## rotate the lattice by theta (in degrees)
+    ## rotate the modulation by theta (in degrees)
     # convert theta to radians
     theta_rad = np.deg2rad(theta) 
 
-    # create rotation matrix to multiply reciprocal lattice vectors to rotate the image 
+    # create rotation matrix to rotate the reciprocal-space wavevector
     rotmat = np.array([[cos(theta_rad), -sin(theta_rad)], 
                        [sin(theta_rad), cos(theta_rad)]])
 
@@ -104,7 +95,7 @@ def evaluateStripesAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_frame 
 
     return Z
 
-# explicit function to normalize the 2d maatrix
+# explicit function to normalize the 2d matrix
 def mat2gray(Z_un):
     Z_min = np.min(Z_un)
     Z_max = np.max(Z_un)

@@ -1,6 +1,6 @@
  # -*- coding: utf-8 -*-
 """
-ATOM SIMULATOR Squareatoms
+ATOM SIMULATOR moirelattice
 Created on Mon Nov 15 14:45:06 2021
 @author: Asari
 """
@@ -8,18 +8,6 @@ Created on Mon Nov 15 14:45:06 2021
 import numpy as np
 
 from numpy import fft as npf
-from numpy import cos as cos
-from numpy import sin as sin
-from numpy import tan as tan
-from numpy import arcsin as arcsin
-from numpy import arccos as arccos
-from numpy import arctan as arctan
-
-from numpy import sqrt as sqrt
-from numpy import log as log
-
-from numpy import minimum as minn
-from numpy import maximum as maxx 
 from scipy.ndimage import gaussian_filter
 
 from .hexatoms import hexatoms
@@ -43,27 +31,27 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
 
     ## CREATE FIRST LATTICE ##
     if lattice1 == 'Hexagonal':
-        Z1, fftZ1 = hexatoms(pix, L, a1, theta_im, e11, e12, e22, alpha1, beta1, origin1,center, strain1_frame)
+        Z1, _ = hexatoms(pix, L, a1, theta_im, e11, e12, e22, alpha1, beta1, origin1,center, strain1_frame)
 
     elif lattice1 == 'Square':
-        Z1, fftZ1 = squareatoms(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
+        Z1, _ = squareatoms(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
 
     elif lattice1 == 'Stripes':
-        Z1, fftZ1 = stripes(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
+        Z1, _ = stripes(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
 
 
     ## CREATE SECOND LATTICE ##
     if lattice2 == 'Hexagonal':
-        Z2, fftZ2 = hexatoms(pix, L, a2, theta_tw12, d11, d12, d22, alpha2, beta2, origin2,center, strain2_frame)
+        Z2, _ = hexatoms(pix, L, a2, theta_tw12, d11, d12, d22, alpha2, beta2, origin2,center, strain2_frame)
    
     elif lattice2 == 'Square':
-        Z2, fftZ2 = squareatoms(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
+        Z2, _ = squareatoms(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
 
     elif lattice2 == 'Stripes':
-        Z2, fftZ2 = stripes(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
+        Z2, _ = stripes(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
   
 
-    # If only doing bilayer, create the moire lattice: Z = Z1*Z2 and filter it if filter btn is checked
+    # Create the bilayer moire lattice using the selected stacking mode and apply the filter if enabled
     if moireBtn == 'Bilayer':
         if modeBtn == 'Simple':
             if eta<0.0:
@@ -95,13 +83,13 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
     ## CREATE THIRD LATTICE IF TRILAYER MOIRE BUTTON IS CHOSEN ## 
     elif moireBtn == 'Trilayer':
         if lattice3 == 'Hexagonal':
-            Z3, fftZ3 = hexatoms(pix, L, a3, theta_tw23, f11, f12, f22, alpha3, beta3, origin3,center, strain3_frame)
+            Z3, _ = hexatoms(pix, L, a3, theta_tw23, f11, f12, f22, alpha3, beta3, origin3,center, strain3_frame)
             
         elif lattice3 == 'Square':
-            Z3, fftZ3 = squareatoms(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
+            Z3, _ = squareatoms(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
 
         elif lattice3 == 'Stripes':
-            Z3, fftZ3 = stripes(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
+            Z3, _ = stripes(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
         
         if modeBtn == 'Simple':
             if eta<0.0:
@@ -119,7 +107,7 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
 
             Z = np.log(1e-6 + Z1 + Z2*np.exp(-xi) + Z3*np.exp(-2*xi))
 
-      # Low pass filter the image if the button is checked:
+        # Low pass filter the image if the button is checked:
         if filter_bool == True: 
 
             Z = gaussian_filter(Z, sigma,mode='mirror') # filter the stacked 3 lattices
@@ -290,8 +278,6 @@ def calculateMixedMoireComponents(lattice1, lattice2, a1, a2, theta_degrees, num
         scale = 2 * np.pi / lattice_constant
 
         if lattice_type == "Square":
-            scale = 2 * np.pi / lattice_constant
-
             return [
                 scale * np.array([1.0, 0.0]),
                 scale * np.array([0.0, 1.0]),

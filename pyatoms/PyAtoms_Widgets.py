@@ -6,6 +6,12 @@ Created on Mon Nov 15 14:45:06 2021
 
 Modification Log
 ----------------
+2026-12-28 - Jacob Gonzalez
+    - Removed unused line profile and inverse moire calculator code
+    - Removed obsolete colorbar and GUI helper functions
+    - Removed the inactive Spotify button and associated counter
+    - Removed unused imports and widget definitions
+
 2026-12-27 - Jacob Gonzalez
 	- Added experimental image import support for Anfatec TXT and ASCII TXT/CSV files
 	- Updated channel and scan-direction selection based on the available image channels
@@ -22,9 +28,7 @@ Modification Log
 	- Updated QComboBox signal connections for PyQt5/PyQt6 compatibility
 """
 
-import sys
 import os
-import webbrowser
 
 # safely parses tuple values from imported settings
 import ast
@@ -316,9 +320,6 @@ class SimulatorWidget(QWidget):
 		self.hrs_map = int(self.remain_map // 3600)
 		self.mins_map = int(self.time_map_tot - (self.days_map*86400) - (3600*self.hrs_map)) // 60
 
-
-		self.harry_counter = 0
-
 		# drift simulation defaults
 		self.drift_bool = False
 		self.drift_velocity = (0.0, 0.0)
@@ -452,9 +453,6 @@ class SimulatorWidget(QWidget):
 
 			# redraw the image
 			self.plotAtoms()
-
-			self.harry_counter += 1
-			self.updateHarryCounter()
 
 		except ValueError:
 			# this is specifically for bad velocity input
@@ -1804,8 +1802,7 @@ class SimulatorWidget(QWidget):
 				self.update_map_calc()
 				self.plotAtoms()
 				self.updateResolutions()
-				self.harry_counter += 1
-				self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -1843,8 +1840,7 @@ class SimulatorWidget(QWidget):
 				self.update_map_calc()
 				self.plotAtoms()
 				self.updateResolutions()
-				self.harry_counter += 1
-				self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -1869,8 +1865,7 @@ class SimulatorWidget(QWidget):
 			# self.thetaLabel.adjustSize()
 			self.theta_im_input.setPlaceholderText(str(self.theta_im))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.theta_im_error = QMessageBox()
 			self.theta_im_error.setWindowTitle("Error")
@@ -1896,8 +1891,7 @@ class SimulatorWidget(QWidget):
 				self.update_calc()
 				self.update_map_calc()
 				self.plotAtoms()
-				self.harry_counter += 1
-				self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is incorrect format, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -2038,8 +2032,7 @@ class SimulatorWidget(QWidget):
 			self.updateMoireCalcLayerVisibility()
 		try:
 			self.plotAtoms()
-			self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-			self.updateHarryCounter()
+
 		except:
 			self.moire_btn_error = QMessageBox()
 			self.moire_btn_error.setWindowTitle("Error")
@@ -2059,8 +2052,7 @@ class SimulatorWidget(QWidget):
 			# Update the plot every time user changes the button choice
 		try:
 			self.plotAtoms()
-			self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-			self.updateHarryCounter()
+
 		except:
 			self.mode_btn_error = QMessageBox()
 			self.mode_btn_error.setWindowTitle("Error")
@@ -2215,8 +2207,7 @@ class SimulatorWidget(QWidget):
 
 				self.update_calc()
 				self.update_map_calc()
-				self.harry_counter += 1
-				self.updateHarryCounter()
+
 
 			except:
 				# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
@@ -2504,9 +2495,6 @@ class SimulatorWidget(QWidget):
 		inverse_twist12_unit = QLabel("°")
 		inverse_moire12_unit = QLabel("nm")
 
-		# store the last unambiguous result
-		self.moire_result_name = None
-		self.moire_result_value = None
 
 		# create the calculation buttons
 		self.inverse_calculate_button = QPushButton("Calculate missing value")
@@ -4652,60 +4640,6 @@ class SimulatorWidget(QWidget):
 
 		self.canvas.draw_idle()
 
-	def applyLineProfileEndpoints(self):
-		try:
-			x1 = float(self.line_profile_x1_input.text())
-
-			y1 = float(self.line_profile_y1_input.text())
-
-			x2 = float(self.line_profile_x2_input.text())
-
-			y2 = float(self.line_profile_y2_input.text())
-
-		except ValueError:
-			self.line_profile_status_label.setText(
-				"Enter valid numeric endpoint coordinates."
-			)
-			return
-
-		self.setLineProfileGeometry(
-			(x1, y1),
-			(x2, y2)
-		)
-
-	def applyLineProfileLengthAngle(self):
-		try:
-			x1 = float(self.line_profile_x1_input.text())
-
-			y1 = float(self.line_profile_y1_input.text())
-
-			length = float(self.line_profile_length_input.text())
-
-			angleDegrees = float(self.line_profile_angle_input.text())
-
-		except ValueError:
-			self.line_profile_status_label.setText(
-				"Enter valid numeric geometry values."
-			)
-			return
-
-		if length <= 0:
-			self.line_profile_status_label.setText(
-				"Line length must be greater than zero."
-			)
-			return
-
-		angleRadians = np.radians(angleDegrees)
-
-		x2 = (x1 + length * np.cos(angleRadians))
-
-		y2 = (y1 + length * np.sin(angleRadians))
-
-		self.setLineProfileGeometry(
-			(x1, y1),
-			(x2, y2)
-		)
-
 	def updateLineProfileWidth(self, width):
 		self.line_profile_width_pixels = int(width)
 
@@ -6186,9 +6120,7 @@ class SimulatorWidget(QWidget):
 
 		selected_pair = self.inverse_pair_selector.currentText()
 
-		# clear the old calculated result
-		self.moire_result_name = None
-		self.moire_result_value = None
+		# disable the apply button since the result was calculated for a different layer pair
 		self.inverse_apply_button.setEnabled(False)
 
 		if selected_pair == "Layers 1–2":
@@ -6473,9 +6405,7 @@ class SimulatorWidget(QWidget):
 		when it is unambiguous.
 		"""
 
-		# clear the result from the last calculation
-		self.moire_result_name = None
-		self.moire_result_value = None
+		# only allow the user to apply the result if we get a single valid solution
 		self.inverse_apply_button.setEnabled(False)
 
 		inputs = {
@@ -6552,9 +6482,7 @@ class SimulatorWidget(QWidget):
 
 			self.inverse_moire12_input.setText(f"{wavelength:.3f}")
 
-			# store the completed calculation so all pair values can be applied
-			self.moire_result_name = "Moiré wavelength"
-			self.moire_result_value = wavelength
+			# the calculated values are already in the input boxes so we can enable the apply button
 			self.inverse_apply_button.setEnabled(True)
 
 			# the moire wavelength isnt a direct input for generating the image
@@ -6579,8 +6507,6 @@ class SimulatorWidget(QWidget):
 				f"{twist_angle:.3f}"
 			)
 
-			self.moire_result_name = "Relative twist angle"
-			self.moire_result_value = twist_angle
 			self.inverse_apply_button.setEnabled(True)
 
 			self.inverse_status_label.setText(
@@ -6617,8 +6543,6 @@ class SimulatorWidget(QWidget):
 					f"{result:.3f}"
 				)
 
-				self.moire_result_name = "Layer 1 lattice constant"
-				self.moire_result_value = result
 				self.inverse_apply_button.setEnabled(True)
 
 				self.inverse_status_label.setText(
@@ -6667,8 +6591,6 @@ class SimulatorWidget(QWidget):
 					f"{result:.3f}"
 				)
 
-				self.moire_result_name = "Layer 2 lattice constant"
-				self.moire_result_value = result
 				self.inverse_apply_button.setEnabled(True)
 
 				self.inverse_status_label.setText(
@@ -6796,8 +6718,7 @@ class SimulatorWidget(QWidget):
 				self.tps_input.setPlaceholderText(str(self.tps))
 
 				self.update_map_calc()
-				self.harry_counter += 1
-				self.updateHarryCounter()
+
 
 
 			except:
@@ -7029,14 +6950,6 @@ class SimulatorWidget(QWidget):
 		h6box.addWidget(self.hollowsite1)
 		h6box.addWidget(self.Asite1)
 		h6box.addWidget(self.Bsite1)
-
-
-
-
-
-
-		self.sublattices_label1 = QLabel("Pick strength of sublattices Z = A + B")
-		self.sublattices_label2 = QLabel("Honeycomb lattice: alpha = beta \nTriangular lattice: \u03b1 = 1, \u03b2 = 0")
 
 
 		self.sublattices_label = QLabel("\nWeight of sublattices")
@@ -7733,10 +7646,6 @@ class SimulatorWidget(QWidget):
 		self.sublattices_label = QLabel("\n\nWeight of sublattices")
 		self.sublattices_label.setToolTip("Only works if hexagonal symmetry is selected.\nHoneycomb lattice: \u03b1 = \u03b2 \nTriangular lattice: \u03b1 = 1, \u03b2 = 0")
 
-
-
-		self.sublattices_label1 = QLabel("Pick strength of sublattices (Z = A + B)")
-		self.sublattices_label2 = QLabel("Honeycomb lattice: \u03b1 = \u03b2 \nTriangular lattice: \u03b1 = 1, \u03b2 = 0")
 		# # # # # # # # # # # # # # # # # # # #
 		### Pick alpha3 weight of sublattice a ###
 		# self.alpha1_param_label = QLabel("Lattice constant (nm)", self)
@@ -7838,8 +7747,7 @@ class SimulatorWidget(QWidget):
 		 # Will update lattice1 depending on which is clicked
 		self.updateMoireCalcDisplays()
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-		self.updateHarryCounter()
+
 
 
 	def updateLattice2(self):
@@ -7854,8 +7762,7 @@ class SimulatorWidget(QWidget):
 		 # Will update lattice2 depending on which is clicked
 		self.updateMoireCalcDisplays()
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-		self.updateHarryCounter()
+
 
 	def updateLattice3(self):
 		radio_btn = self.sender()
@@ -7869,8 +7776,7 @@ class SimulatorWidget(QWidget):
 		 # Will update lattice3 depending on which is clicked
 		self.updateMoireCalcDisplays()
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-		self.updateHarryCounter()
+
 
 	def update_a(self):
 		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
@@ -7880,8 +7786,7 @@ class SimulatorWidget(QWidget):
 			self.a_input.setPlaceholderText(str(self.a))
 			self.updateMoireCalcDisplays()
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -7901,8 +7806,7 @@ class SimulatorWidget(QWidget):
 			self.b_input.setPlaceholderText(str(self.b))
 			self.updateMoireCalcDisplays()
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.b_error = QMessageBox()
 			self.b_error.setWindowTitle("Error")
@@ -7919,8 +7823,7 @@ class SimulatorWidget(QWidget):
 			self.c_input.setPlaceholderText(str(self.c))
 			self.updateMoireCalcDisplays()
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.c_error = QMessageBox()
 			self.c_error.setWindowTitle("Error")
@@ -7937,8 +7840,7 @@ class SimulatorWidget(QWidget):
 			self.thetatw_input.setPlaceholderText(str(self.theta_tw))
 			self.updateMoireCalcDisplays()
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.theta_tw_error = QMessageBox()
 			self.theta_tw_error.setWindowTitle("Error")
@@ -7955,8 +7857,7 @@ class SimulatorWidget(QWidget):
 			self.thetatw2_input.setPlaceholderText(str(self.theta_tw2))
 			self.updateMoireCalcDisplays()
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.theta_tw2_error = QMessageBox()
 			self.theta_tw2_error.setWindowTitle("Error")
@@ -7992,22 +7893,19 @@ class SimulatorWidget(QWidget):
 		self.strain1_frame = text
 		self._set_strain_label_frame(1, text)
 		self.plotAtoms()
-		self.harry_counter += 1
-		self.updateHarryCounter()
+
 
 	def update_strain2_frame(self, text):
 		self.strain2_frame = text
 		self._set_strain_label_frame(2, text)
 		self.plotAtoms()
-		self.harry_counter += 1
-		self.updateHarryCounter()
+
 
 	def update_strain3_frame(self, text):
 		self.strain3_frame = text
 		self._set_strain_label_frame(3, text)
 		self.plotAtoms()
-		self.harry_counter += 1
-		self.updateHarryCounter()
+
 
 	def update_e11(self):
 		try:
@@ -8015,8 +7913,7 @@ class SimulatorWidget(QWidget):
 			self.e11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.e11_input.setPlaceholderText(str(self.e11))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.e11_error = QMessageBox()
 			self.e11_error.setWindowTitle("Error")
@@ -8032,8 +7929,7 @@ class SimulatorWidget(QWidget):
 			self.e12 /=100 # Divide by 100 to scale the strain down to percent
 			self.e12_input.setPlaceholderText(str(self.e12))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.e12_error = QMessageBox()
 			self.e12_error.setWindowTitle("Error")
@@ -8049,8 +7945,7 @@ class SimulatorWidget(QWidget):
 			self.e22_input.setPlaceholderText(str(self.e22))
 			self.e22 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.e22_error = QMessageBox()
 			self.e22_error.setWindowTitle("Error")
@@ -8066,8 +7961,7 @@ class SimulatorWidget(QWidget):
 			self.d11_input.setPlaceholderText(str(self.d11))
 			self.d11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.d11_error = QMessageBox()
 			self.d11_error.setWindowTitle("Error")
@@ -8083,8 +7977,7 @@ class SimulatorWidget(QWidget):
 			self.d12_input.setPlaceholderText(str(self.d12))
 			self.d12 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.d12_error = QMessageBox()
 			self.d12_error.setWindowTitle("Error")
@@ -8100,8 +7993,7 @@ class SimulatorWidget(QWidget):
 			self.d22_input.setPlaceholderText(str(self.d22))
 			self.d22 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.d22_error = QMessageBox()
 			self.d22_error.setWindowTitle("Error")
@@ -8117,8 +8009,7 @@ class SimulatorWidget(QWidget):
 			self.f11_input.setPlaceholderText(str(self.f11))
 			self.f11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.f11_error = QMessageBox()
 			self.f11_error.setWindowTitle("Error")
@@ -8134,8 +8025,7 @@ class SimulatorWidget(QWidget):
 			self.f12_input.setPlaceholderText(str(self.f12))
 			self.f12 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.f12_error = QMessageBox()
 			self.f12_error.setWindowTitle("Error")
@@ -8151,8 +8041,7 @@ class SimulatorWidget(QWidget):
 			self.f22_input.setPlaceholderText(str(self.f22))
 			self.f22 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			self.f22_error = QMessageBox()
 			self.f22_error.setWindowTitle("Error")
@@ -8172,8 +8061,7 @@ class SimulatorWidget(QWidget):
 			elif radio_btn.text() == "B-site":
 				self.origin1 = "B-site"
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-		self.updateHarryCounter()
+
 
 	def updateOrigin2(self):
 		radio_btn = self.sender()
@@ -8186,8 +8074,7 @@ class SimulatorWidget(QWidget):
 				self.origin2 = "B-site"
 
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-		self.updateHarryCounter()
+
 
 	def updateOrigin3(self):
 		radio_btn = self.sender()
@@ -8199,8 +8086,7 @@ class SimulatorWidget(QWidget):
 			elif radio_btn.text() == "B-site":
 				self.origin3 = "B-site"
 		self.plotAtoms()
-		self.harry_counter += 0.5 # because for radio buttons, it runs the code twice for some reason. so add a TOTAL of 1 each time the user changes the radio btn
-		self.updateHarryCounter()
+
 
 	def update_alpha1(self):
 		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
@@ -8208,8 +8094,7 @@ class SimulatorWidget(QWidget):
 			self.alpha1 = eval(self.alpha1_input.text())
 			self.alpha1_input.setPlaceholderText(str(self.alpha1))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8228,8 +8113,7 @@ class SimulatorWidget(QWidget):
 			self.beta1 = eval(self.beta1_input.text())
 			self.beta1_input.setPlaceholderText(str(self.beta1))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8248,8 +8132,7 @@ class SimulatorWidget(QWidget):
 			self.alpha2 = eval(self.alpha2_input.text())
 			self.alpha2_input.setPlaceholderText(str(self.alpha2))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8268,8 +8151,7 @@ class SimulatorWidget(QWidget):
 			self.beta2 = eval(self.beta2_input.text())
 			self.beta2_input.setPlaceholderText(str(self.beta2))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8288,8 +8170,7 @@ class SimulatorWidget(QWidget):
 			self.alpha3 = eval(self.alpha3_input.text())
 			self.alpha3_input.setPlaceholderText(str(self.alpha3))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8308,8 +8189,7 @@ class SimulatorWidget(QWidget):
 			self.beta3 = eval(self.beta3_input.text())
 			self.beta3_input.setPlaceholderText(str(self.beta3))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8328,8 +8208,7 @@ class SimulatorWidget(QWidget):
 			self.eta = eval(self.eta_input.text())
 			self.eta_input.setPlaceholderText(str(self.eta))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8348,8 +8227,7 @@ class SimulatorWidget(QWidget):
 			self.xi = eval(self.xi_input.text())
 			self.xi_input.setPlaceholderText(str(self.xi))
 			self.plotAtoms()
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8459,20 +8337,6 @@ class SimulatorWidget(QWidget):
 		if hasattr(self, "canvas"):
 			self.canvas.draw_idle()
 
-	# COLORBAR FUNCTION TO FIX COLORBar issues. stolen from https://joseph-long.com/writing/colorbars/
-	# not using this in the gui anymore bc it caused issues. leaving it here for future reference only
-	def make_colorbar(self, mappable):
-		from mpl_toolkits.axes_grid1 import make_axes_locatable
-		import matplotlib.pyplot as plt
-		last_axes = plt.gca()
-		ax = mappable.axes
-		fig = ax.figure
-		divider = make_axes_locatable(ax)
-		cax = divider.append_axes("right", size="5%", pad=0.05)
-		cbar = fig.colorbar(mappable, cax=cax)
-		plt.sca(last_axes)
-		return cbar
-
 	def initColormapDropdown(self):
 		groupBox = QGroupBox("Colormap")
 
@@ -8573,8 +8437,7 @@ class SimulatorWidget(QWidget):
 		if self.experimental_data is not None:
 			self.updateExperimentalPlot()
 
-		self.harry_counter += 1
-		self.updateHarryCounter()
+
 
 	def update_vmax_fft(self):
 
@@ -8587,8 +8450,7 @@ class SimulatorWidget(QWidget):
 			if self.experimental_data is not None:
 				self.updateExperimentalPlot()
 
-			self.harry_counter += 1
-			self.updateHarryCounter()
+
 		except:
 			# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
 			# https://www.w3schools.com/python/python_try_except.asp
@@ -8763,8 +8625,6 @@ class SimulatorWidget(QWidget):
 			self.ax_real.add_artist(circ)
 
 		from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
-		import matplotlib.font_manager as fm
-		# fontprops = fm.FontProperties(size=12)
 		scalebar_Z = AnchoredSizeBar(self.ax_real.transData, np.ceil(self.L/10 *2)/2, str(np.ceil(self.L/10 *2)/2) + ' nm',
 					     'lower right', pad=0.5, sep=5, borderpad=0.5, frameon=True, color='black', label_top=True)
 
@@ -8938,57 +8798,6 @@ class SimulatorWidget(QWidget):
 
 
 		return groupBox
-
-	def initOutputTabs(self):
-		"""
-		Combine the save controls and colormap controls into
-		one tabbed output widget.
-		"""
-
-		groupBox = QGroupBox("Misc.")
-
-		layout = QVBoxLayout()
-		layout.setContentsMargins(4, 4, 4, 4)
-		layout.setSpacing(2)
-
-		self.output_tabs = QTabWidget()
-
-		# build the two widgets we already have
-		save_widget = self.initSaveButton()
-		colormap_widget = self.initColormapDropdown()
-
-		# get rid of the titles/borders on the inner group boxes -->
-		# the outer Output group box already has them
-		save_widget.setTitle("")
-		save_widget.setStyleSheet(
-			"QGroupBox { border: none; margin-top: 0px; }"
-		)
-
-		colormap_widget.setTitle("")
-		colormap_widget.setStyleSheet(
-			"QGroupBox { border: none; margin-top: 0px; }"
-		)
-
-		# put the existing widgets in their own tabs
-		self.output_tabs.addTab(
-			save_widget,
-			"Save files"
-		)
-
-		self.output_tabs.addTab(
-			colormap_widget,
-			"Colormap"
-		)
-
-		layout.addWidget(self.output_tabs)
-		groupBox.setLayout(layout)
-
-		return groupBox
-
-	def setImportedRadio(self, button):
-		button.blockSignals(True)
-		button.setChecked(True)
-		button.blockSignals(False)
 
 	def importSettings(self):
 		self.importFileName = QFileDialog.getOpenFileName(
@@ -11065,8 +10874,7 @@ class SimulatorWidget(QWidget):
 					self.updateExperimentalPlot()
 					self.refreshExperimentalLineProfileData()
 
-				self.harry_counter += 1
-				self.updateHarryCounter()
+
 
 			except:
 				# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
@@ -11102,43 +10910,6 @@ class SimulatorWidget(QWidget):
 				self.refreshExperimentalLineProfileData()
 
 			pass
-
-	def initSpotifyButton(self):
-		groupBox = QGroupBox(":)")
-		# groupBox.setToolTip("Saves the real space image array as a .txt file,\na new .txt file with the input parameters\nand a .png of the displayed matplotlib figure")
-
-
-		# self.saveLabel = QLabel("Input file name only (no extension)")
-		# Add QPushButton to open file directory whenever you want to save
-		self.spotify_btn = QPushButton(":)", self)
-		self.spotify_btn.clicked.connect(self.updateSpotifyButton)
-		self.spotify_btn.setAutoDefault(False) # This is so its not default on, you can press enter on other widgets and this window wont pop up
-		self.spotify_btn.setIcon(QIcon("HH.png"))
-		vlayout = QVBoxLayout()
-		vlayout.addWidget(self.spotify_btn)
-		groupBox.setLayout(vlayout)
-
-		return groupBox
-
-	def updateSpotifyButton(self):
-		self.url = 'https://open.spotify.com/album/5r36AJ6VOJtp00oxSkBZ5h?si=RVB4b2eNR6iBZH4vQln6rQ'
-		webbrowser.open(self.url)
-
-
-	def updateHarryCounter(self): # Open harry spotify link after every 250 changes a user makes :)
-		if self.harry_counter % 250 == 0:
-			return
-
-			# self.harry_window = QMessageBox()
-			# self.harry_window.setText("Thank you for using PyAtoms! Enjoy some Harry Styles :)")
-			# self.harry_window.setInformativeText("Music recommendation courtesy of asariprado@physics.ucla.edu")
-			# self.harry_window.setIcon(QMessageBox.Information)
-			# self.harry_window.setStandardButtons(QMessageBox.Open | QMessageBox.Cancel)
-			# x = self.harry_window.exec()
-
-			# if x == 8192: # 8192 is the code corresponding to the 'Open' button being clicked
-			# 	self.url = 'https://open.spotify.com/album/5r36AJ6VOJtp00oxSkBZ5h?si=RVB4b2eNR6iBZH4vQln6rQ'
-			# 	webbrowser.open(self.url)
 
 	# TO SUPPRESS QLAYOUT WARNING IN TERMINAL. from: https://stackoverflow.com/questions/25660597/hide-critical-pyqt-warning-when-clicking-a-checkboc
 	def handler(msg_type, msg_log_context, msg_string):
