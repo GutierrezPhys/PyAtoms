@@ -206,7 +206,7 @@ def calculateMoireLatticeConstant(other_lattice, theta_degrees, wavelength):
         if solution <= 0:
             raise ValueError("These values do not produce a positive lattice constant.")
 
-        return (solution)
+        return (solution,)
 
     discriminant = B**2 - 4 * A * C
 
