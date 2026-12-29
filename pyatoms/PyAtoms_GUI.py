@@ -26,6 +26,8 @@ from pathlib import Path
 from qtpy.QtWidgets import * #QApplication, QSplashScreen, QProgressBar, QWidget, QLabel, QPushButton, QSpinBox, QMenu, QComboBox, QMainWindow, QHBoxLayout, QVBoxLayout, QSlider, QGroupBox, QGridLayout, QRadioButton, QDialog, QLineEdit, QInputDialog
 from qtpy.QtCore import * #Qt
 from qtpy.QtGui import * #QPainter, QColor, QPixmap, QFont
+from qtpy import PYQT5, PYSIDE2
+
 
 # import the simulator wwidget which creates the controls and plots
 from .PyAtoms_Widgets import SimulatorWidget
@@ -546,16 +548,15 @@ class Window(QMainWindow):
             super().keyPressEvent(event)
 
 
-
-# Handle high resolution displays:  https://stackoverflow.com/questions/39247342/pyqt-gui-size-on-high-resolution-screens
-if hasattr(Qt, 'AA_EnableHighDpiScaling'):
-    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
-if hasattr(Qt, 'AA_UseHighDpiPixmaps'):
-    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
-    
 # run with python -m pyatoms.PyAtoms_GUI or use the pyatoms command after installation
 
 def main():
+    # enable high DPI support in Qt5 (enabled by default in Qt6)
+    # https://doc.qt.io/qt-6/highdpi.html
+    if PYQT5 or PYSIDE2:
+        QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+
     # creating the qt application
     app = QApplication(sys.argv)
 
