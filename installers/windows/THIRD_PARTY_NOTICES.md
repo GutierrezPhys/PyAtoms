@@ -53,3 +53,12 @@ These records include upstream source components that may not all be present
 in the Windows binary distribution.
 
 The original license texts take precedence over the summaries in this document.
+
+## Source code
+
+PyAtoms source code, build instructions, and corresponding source materials
+for the Windows distribution are provided alongside the matching release:
+
+https://github.com/GutierrezPhys/PyAtoms/releases
+
+See the v2.1.4 release and `installers/windows/BUILD.md` for details.
