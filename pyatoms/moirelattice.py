@@ -126,8 +126,13 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
 
 # explicit function to normalize the 2D matrix.
 def mat2gray(Z_un):
-    Z = (Z_un - np.min(np.min(Z_un)))/(np.max(np.max(Z_un)) - np.min(np.min(Z_un)))
-    return Z
+    Z_min = np.min(Z_un)
+    Z_max = np.max(Z_un)
+
+    if Z_max == Z_min:
+        return np.zeros_like(Z_un)
+
+    return (Z_un - Z_min) / (Z_max - Z_min)
 
 
 def calculateMoireWavelength(a1, a2, theta_degrees):
