@@ -87,6 +87,8 @@ from .numeric_input import parseNumber, parseCoordinatePair
 # type '\u[CODE]'. Example: for alpha, it says 03B1, so type '\u03b1'
 # Found instructions from https://stackoverflow.com/questions/8794839/theta-and-alpha-symbols-in-qlabel
 
+PYATOMS_CITATION_URL = "https://doi.org/10.48550/arXiv.2412.18332"
+
 class SimulatorWidget(QWidget):
 
 	def __init__(self, parent, x, y, w, h):
@@ -5734,6 +5736,7 @@ class SimulatorWidget(QWidget):
 
 				header = (
 					"PyAtoms line profile\n"
+					f"citation={PYATOMS_CITATION_URL}\n"
 					"profile_number=%d\n"
 					"start_x_nm=%.8g, start_y_nm=%.8g\n"
 					"end_x_nm=%.8g, end_y_nm=%.8g\n"
@@ -5761,6 +5764,7 @@ class SimulatorWidget(QWidget):
 
 				header = (
 					"PyAtoms line profile\n"
+					f"citation={PYATOMS_CITATION_URL}\n"
 					"profile_number=%d\n"
 					"start_x_nm=%.8g, start_y_nm=%.8g\n"
 					"end_x_nm=%.8g, end_y_nm=%.8g\n"
@@ -5783,6 +5787,7 @@ class SimulatorWidget(QWidget):
 
 			header = (
 				"PyAtoms line profile\n"
+				f"citation={PYATOMS_CITATION_URL}\n"
 				"profile_number=%d\n"
 				"start_x_nm=%.8g, start_y_nm=%.8g\n"
 				"end_x_nm=%.8g, end_y_nm=%.8g\n"
@@ -5830,7 +5835,7 @@ class SimulatorWidget(QWidget):
 		columnArrays = []
 		columnNames = []
 
-		metadataLines = ["PyAtoms line profiles"]
+		metadataLines = ["PyAtoms line profiles", f"citation={PYATOMS_CITATION_URL}"]
 		savedProfileCount = 0
 
 		for profile in self.line_profiles:
@@ -9120,11 +9125,17 @@ class SimulatorWidget(QWidget):
 
 			# Save lattice & FFT figure as png's in the created folder:
 			# plt.savefig(self.fileName+'.png')
+			# include citation information in the png metadata
+			metadata = {
+				"Software": "PyAtoms",
+				"Citation": PYATOMS_CITATION_URL
+			}
+
 			if self.modeBtn == 'Log':
-				mplimg.imsave(self.filePath + '/' + self.fileName+'.png', self.Z, cmap = self.colormap_RS, vmin = self.c_min, vmax = 1.0)
+				mplimg.imsave(self.filePath + '/' + self.fileName+'.png', self.Z, cmap = self.colormap_RS, vmin = self.c_min, vmax = 1.0, metadata = metadata)
 			else:
-				mplimg.imsave(self.filePath + '/' + self.fileName+'.png', self.Z, cmap = self.colormap_RS, vmin = 0.0, vmax = 1.0)
-			mplimg.imsave(self.filePath + '/' + self.fileName+'_FFT.png', self.fftZ, cmap = self.colormap_FFT, vmin = 0.0, vmax = self.vmax_fft)
+				mplimg.imsave(self.filePath + '/' + self.fileName+'.png', self.Z, cmap = self.colormap_RS, vmin = 0.0, vmax = 1.0, metadata = metadata)
+			mplimg.imsave(self.filePath + '/' + self.fileName+'_FFT.png', self.fftZ, cmap = self.colormap_FFT, vmin = 0.0, vmax = self.vmax_fft, metadata = metadata)
 
 			# Save atoms array as txt file in the created folder
 			np.savetxt(self.filePath + '/' + self.fileName +'.txt', self.Z)
@@ -9196,7 +9207,7 @@ class SimulatorWidget(QWidget):
 			param_path = os.path.join(self.filePath, self.fileName + "_params.txt")
 
 			with open(param_path, "w", encoding="utf-8") as param_file:
-				param_file.write(param_text)
+				param_file.write(param_text + "\n\nSoftware: " + metadata["Software"] + "\nCitation: " + metadata["Citation"] + "\n")
 
 		except Exception as error:
 			QMessageBox.critical(self, "Save error", "The files could not be saved.\n\n" + str(error))
