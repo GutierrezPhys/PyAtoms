@@ -167,15 +167,16 @@ def calculateMoireTwistAngle(a1, a2, wavelength):
     if a1 <= 0 or a2 <= 0 or wavelength <= 0:
         raise ValueError("Lattice constants and wavelength must be positive.")
 
-    cos_theta = (a1**2 + a2**2 - (a1 * a2 / wavelength)**2) / (2 * a1 * a2)
+    # use the half-angle formulation for better precision at small twist angles
+    sin_squared = ((a1 * a2 / wavelength)**2 - (a1 - a2)**2) / (4 * a1 * a2)
 
     # allow for tiny floating point errors near -1 or 1
-    if cos_theta < -1 - 1e-12 or cos_theta > 1 + 1e-12:
+    if sin_squared < -5e-13 or sin_squared > 1 + 5e-13:
         raise ValueError("These values do not produce a real twist angle.")
 
-    cos_theta = np.clip(cos_theta, -1, 1)
+    sin_squared = np.clip(sin_squared, 0, 1)
 
-    return np.degrees(np.arccos(cos_theta))
+    return 2 * np.degrees(np.arcsin(np.sqrt(sin_squared)))
 
 def calculateMoireLatticeConstant(other_lattice, theta_degrees, wavelength):
     """
