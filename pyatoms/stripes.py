@@ -1,4 +1,5 @@
  # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 ATOM SIMULATOR stripes
 Created on Fri August 28 18:31:34 2026

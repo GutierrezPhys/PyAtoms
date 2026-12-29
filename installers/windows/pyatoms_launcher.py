@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 PyAtoms Standalone Launcher
 Created on Wed Sep 02 16:54:20 PM

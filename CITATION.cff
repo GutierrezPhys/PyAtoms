@@ -10,6 +10,7 @@ authors:
   - given-names: Jacob
     family-names: González
 version: "2.1.4"
+license: "GPL-3.0-or-later"
 url: "https://github.com/GutierrezPhys/PyAtoms"
 repository-code: "https://github.com/GutierrezPhys/PyAtoms"
 

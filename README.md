@@ -436,3 +436,8 @@ See the [benchmarking instructions](benchmarks/README.md) for information on rep
     ![Topological](https://user-images.githubusercontent.com/62832051/182723054-ede96db1-1f19-4eb9-ab59-3f8a60c52b32.png)
     ![Topological_FFT](https://user-images.githubusercontent.com/62832051/182723064-db5399fb-3dcb-4a23-890f-95ff5b65e9d8.png)
 
+## License
+
+PyAtoms is licensed under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later). See [LICENSE](LICENSE) for details.
+
+Third-party components retain their respective licenses.

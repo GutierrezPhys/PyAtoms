@@ -1,4 +1,5 @@
  # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 PyAtoms SIMULATOR WIDGETS
 Created on Mon Nov 15 14:45:06 2021
