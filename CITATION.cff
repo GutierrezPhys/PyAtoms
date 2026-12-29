@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "If you use PyAtoms in your research, please cite our paper."
+message: "If you use PyAtoms in your research, please cite the software and our paper (https://arxiv.org/abs/2412.18332)."
 title: "PyAtoms"
 type: software
 authors:
@@ -13,30 +13,3 @@ version: "2.1.4"
 license: "GPL-3.0-or-later"
 url: "https://github.com/GutierrezPhys/PyAtoms"
 repository-code: "https://github.com/GutierrezPhys/PyAtoms"
-
-preferred-citation:
-  type: article
-  title: "PyAtoms: An interactive tool for simulating atomic scanning tunneling microscopy images of 2D materials, moiré systems and superlattices"
-  authors:
-    - given-names: Asari G.
-      family-names: Prado
-    - given-names: Jacob
-      family-names: González
-    - given-names: Morgaine I.
-      family-names: Mandigo-Stoba
-    - given-names: Kuan-Yu
-      family-names: Wey
-    - given-names: Setayesh
-      family-names: Nekarae
-    - given-names: Abraham
-      family-names: Enriquez-Ibarra
-    - given-names: Sarah
-      family-names: Bañuelos
-    - given-names: Andrew
-      family-names: Nguyen
-    - given-names: Christopher
-      family-names: Gutiérrez
-  journal: arXiv
-  status: preprint
-  doi: "10.48550/arXiv.2412.18332"
-  url: "https://arxiv.org/abs/2412.18332"

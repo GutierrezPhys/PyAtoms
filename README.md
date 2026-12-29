@@ -20,19 +20,7 @@ Simulates scanning probe microscopy (SPM) images. Please [cite our paper](#citat
 
 ## Citation
 
-Our prepint describing PyAtoms is available on [arXiv](https://arxiv.org/abs/2412.18332). The corresponding BibTeX entry is provded below.
-
-```bibtex
-@misc{prado_pyatoms,
-  title = {{PyAtoms}: An interactive tool for simulating atomic scanning tunneling microscopy images of {2D} materials, moiré systems and superlattices},
-  author = {Prado, Asari G. and González, Jacob and Mandigo-Stoba, Morgaine I. and Wey, Kuan-Yu and Nekarae, Setayesh and Enriquez-Ibarra, Abraham and Bañuelos, Sarah and Nguyen, Andrew and Gutiérrez, Christopher},
-  eprint = {2412.18332},
-  archivePrefix = {arXiv},
-  primaryClass = {cond-mat.mes-hall},
-  doi = {10.48550/arXiv.2412.18332},
-  url = {https://arxiv.org/abs/2412.18332}
-}
-```
+Our preprint describing PyAtoms is available on [arXiv](https://arxiv.org/abs/2412.18332). Citation metadata for the software are provided in [CITATION.cff](CITATION.cff).
 
 
 ## Dependencies:
