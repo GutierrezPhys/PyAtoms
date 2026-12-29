@@ -81,6 +81,7 @@ from .squareatoms import squareatoms, evaluateSquareLatticeAtCoords
 from .stripes import stripes, evaluateStripesAtCoords
 from .moirelattice import moirelattice, calculateMoireWavelength, calculateMoireTwistAngle, calculateMoireLatticeConstant, calculateMixedMoireComponents
 from .experimental_data import ExperimentalData, ASCIICalibrationRequired
+from .numeric_input import parseNumber, parseCoordinatePair
 
 # Unicode chart for greek letters: https://unicode.org/charts/PDF/U0370.pdf
 # type '\u[CODE]'. Example: for alpha, it says 03B1, so type '\u03b1'
@@ -1783,10 +1784,9 @@ class SimulatorWidget(QWidget):
 	def updatePix(self):
 
 		# if self.pix_input.hasFocus(): # to only try updating if you are clicked on/typing in the pix_input box. bc otherwise, if you put an invalid input, error messages keep popping up even after you click away from it.. its annoying.. jk it doesnt work :( onnly if you press enter it works, not if you do tab / click away)
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
+		try:
 			# Checking for errors in the input before assigning self.pix to the input, to avoid the program crashing if input is complex number/typo
-			pix_temp = eval(self.pix_input.text())
+			pix_temp = parseNumber(self.pix_input.text())
 
 			# validate before changing self.pix so bad inputs dont mess up the current image
 			if isinstance(pix_temp, (bool, np.bool_)) or not isinstance(pix_temp, (int, float, np.integer, np.floating)):
@@ -1820,11 +1820,10 @@ class SimulatorWidget(QWidget):
 			x = self.pix_error.exec()
 
 	def updateL(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
+		try:
 
 			# Checking for errors in the input before assigning self.L to the input, to avoid the program crashing if input is complex number/typo
-			L_temp = eval(self.L_input.text())
+			L_temp = parseNumber(self.L_input.text())
 
 			# make sure the image length is positive and finite before updating it
 			if isinstance(L_temp, (bool, np.bool_)) or not isinstance(L_temp, (int, float, np.integer, np.floating)):
@@ -1861,7 +1860,7 @@ class SimulatorWidget(QWidget):
 
 	def updateTheta(self):
 		try:
-			self.theta_im = eval(self.theta_im_input.text())
+			self.theta_im = parseNumber(self.theta_im_input.text())
 			# self.thetaLabel.adjustSize()
 			self.theta_im_input.setPlaceholderText(str(self.theta_im))
 			self.plotAtoms()
@@ -1876,21 +1875,14 @@ class SimulatorWidget(QWidget):
 			x = self.theta_im_error.exec()
 
 	def updateCenter(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
+		try:
 			# Checking for errors in the input before assigning self.center to the input, to avoid the program crashing if input is complex number/typo
-			center_temp = eval(self.center_input.text())
-			if len(center_temp) !=2:
-				raise ValueError
-			elif type(center_temp) == complex:
-				raise ValueError
-			else:
-				self.center = eval(self.center_input.text())
-				self.center_SliderLabel.setText(' nm')
-				self.center_input.setPlaceholderText(str(self.center))
-				self.update_calc()
-				self.update_map_calc()
-				self.plotAtoms()
+			self.center = parseCoordinatePair(self.center_input.text())
+			self.center_SliderLabel.setText(' nm')
+			self.center_input.setPlaceholderText(str(self.center))
+			self.update_calc()
+			self.update_map_calc()
+			self.plotAtoms()
 
 		except:
 			# try/except to handle errors in case the input is incorrect format, so it doesnt just crash, instead it pops up an error window
@@ -2200,9 +2192,8 @@ class SimulatorWidget(QWidget):
 		# if self.vt_input.hasFocus(): # commenting out bc it doesnt work like i wanted it to :(
 
 		if self.calc_topo_btn.isChecked():
-			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-					# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-				self.vt = eval(self.vt_input.text())
+			try:
+				self.vt = parseNumber(self.vt_input.text())
 				self.vt_input.setPlaceholderText(str(self.vt))
 
 				self.update_calc()
@@ -6440,17 +6431,8 @@ class SimulatorWidget(QWidget):
 				continue
 
 			try:
-				value = eval(
-					text,
-					{"__builtins__": {}},
-					{}
-				)
-			except (
-				SyntaxError,
-				NameError,
-				TypeError,
-				ZeroDivisionError
-			):
+				value = parseNumber(text)
+			except ValueError:
 				self.inverse_status_label.setText(
 					f"{name} must be a valid number or expression."
 				)
@@ -6712,14 +6694,11 @@ class SimulatorWidget(QWidget):
 
 
 		if self.calc_map_btn.isChecked():
-			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-					# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-				self.tps = eval(self.tps_input.text()) #float(self.a_input.text())
+			try:
+				self.tps = parseNumber(self.tps_input.text()) #float(self.a_input.text())
 				self.tps_input.setPlaceholderText(str(self.tps))
 
 				self.update_map_calc()
-
-
 
 			except:
 				# try/except to handle errors in case the input is a string, so it doesnt just crash, instead it pops up an error window
@@ -7779,9 +7758,8 @@ class SimulatorWidget(QWidget):
 
 
 	def update_a(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.a = eval(self.a_input.text()) #float(self.a_input.text())
+		try:
+			self.a = parseNumber(self.a_input.text()) #float(self.a_input.text())
 			self.a_nm_Label.setText('nm')
 			self.a_input.setPlaceholderText(str(self.a))
 			self.updateMoireCalcDisplays()
@@ -7801,7 +7779,7 @@ class SimulatorWidget(QWidget):
 
 	def update_b(self):
 		try:
-			self.b = eval(self.b_input.text())
+			self.b = parseNumber(self.b_input.text())
 			self.b_nm_Label.setText('nm')
 			self.b_input.setPlaceholderText(str(self.b))
 			self.updateMoireCalcDisplays()
@@ -7818,7 +7796,7 @@ class SimulatorWidget(QWidget):
 
 	def update_c(self):
 		try:
-			self.c = eval(self.c_input.text())
+			self.c = parseNumber(self.c_input.text())
 			self.c_nm_Label.setText('nm')
 			self.c_input.setPlaceholderText(str(self.c))
 			self.updateMoireCalcDisplays()
@@ -7835,7 +7813,7 @@ class SimulatorWidget(QWidget):
 
 	def updateThetaTw(self):
 		try:
-			self.theta_tw = eval(self.thetatw_input.text())
+			self.theta_tw = parseNumber(self.thetatw_input.text())
 			self.thetatwLabel.adjustSize()
 			self.thetatw_input.setPlaceholderText(str(self.theta_tw))
 			self.updateMoireCalcDisplays()
@@ -7852,7 +7830,7 @@ class SimulatorWidget(QWidget):
 
 	def updateThetaTw2(self):
 		try:
-			self.theta_tw2 = eval(self.thetatw2_input.text())
+			self.theta_tw2 = parseNumber(self.thetatw2_input.text())
 			self.thetatwLabel.adjustSize()
 			self.thetatw2_input.setPlaceholderText(str(self.theta_tw2))
 			self.updateMoireCalcDisplays()
@@ -7909,7 +7887,7 @@ class SimulatorWidget(QWidget):
 
 	def update_e11(self):
 		try:
-			self.e11 = eval(self.e11_input.text())
+			self.e11 = parseNumber(self.e11_input.text())
 			self.e11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.e11_input.setPlaceholderText(str(self.e11))
 			self.plotAtoms()
@@ -7925,7 +7903,7 @@ class SimulatorWidget(QWidget):
 
 	def update_e12(self):
 		try:
-			self.e12 = eval(self.e12_input.text())
+			self.e12 = parseNumber(self.e12_input.text())
 			self.e12 /=100 # Divide by 100 to scale the strain down to percent
 			self.e12_input.setPlaceholderText(str(self.e12))
 			self.plotAtoms()
@@ -7941,7 +7919,7 @@ class SimulatorWidget(QWidget):
 
 	def update_e22(self):
 		try:
-			self.e22 = eval(self.e22_input.text())
+			self.e22 = parseNumber(self.e22_input.text())
 			self.e22_input.setPlaceholderText(str(self.e22))
 			self.e22 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -7957,7 +7935,7 @@ class SimulatorWidget(QWidget):
 
 	def update_d11(self):
 		try:
-			self.d11 = eval(self.d11_input.text())
+			self.d11 = parseNumber(self.d11_input.text())
 			self.d11_input.setPlaceholderText(str(self.d11))
 			self.d11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -7973,7 +7951,7 @@ class SimulatorWidget(QWidget):
 
 	def update_d12(self):
 		try:
-			self.d12 = eval(self.d12_input.text())
+			self.d12 = parseNumber(self.d12_input.text())
 			self.d12_input.setPlaceholderText(str(self.d12))
 			self.d12 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -7989,7 +7967,7 @@ class SimulatorWidget(QWidget):
 
 	def update_d22(self):
 		try:
-			self.d22 = eval(self.d22_input.text())
+			self.d22 = parseNumber(self.d22_input.text())
 			self.d22_input.setPlaceholderText(str(self.d22))
 			self.d22 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -8005,7 +7983,7 @@ class SimulatorWidget(QWidget):
 
 	def update_f11(self):
 		try:
-			self.f11 = eval(self.f11_input.text())
+			self.f11 = parseNumber(self.f11_input.text())
 			self.f11_input.setPlaceholderText(str(self.f11))
 			self.f11 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -8021,7 +7999,7 @@ class SimulatorWidget(QWidget):
 
 	def update_f12(self):
 		try:
-			self.f12 = eval(self.f12_input.text())
+			self.f12 = parseNumber(self.f12_input.text())
 			self.f12_input.setPlaceholderText(str(self.f12))
 			self.f12 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -8037,7 +8015,7 @@ class SimulatorWidget(QWidget):
 
 	def update_f22(self):
 		try:
-			self.f22 = eval(self.f22_input.text())
+			self.f22 = parseNumber(self.f22_input.text())
 			self.f22_input.setPlaceholderText(str(self.f22))
 			self.f22 /= 100 # Divide by 100 to scale the strain down to percent
 			self.plotAtoms()
@@ -8089,9 +8067,8 @@ class SimulatorWidget(QWidget):
 
 
 	def update_alpha1(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.alpha1 = eval(self.alpha1_input.text())
+		try:
+			self.alpha1 = parseNumber(self.alpha1_input.text())
 			self.alpha1_input.setPlaceholderText(str(self.alpha1))
 			self.plotAtoms()
 
@@ -8108,9 +8085,8 @@ class SimulatorWidget(QWidget):
 			x = self.alpha1_error.exec()
 
 	def update_beta1(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.beta1 = eval(self.beta1_input.text())
+		try:
+			self.beta1 = parseNumber(self.beta1_input.text())
 			self.beta1_input.setPlaceholderText(str(self.beta1))
 			self.plotAtoms()
 
@@ -8127,9 +8103,8 @@ class SimulatorWidget(QWidget):
 			x = self.beta1_error.exec()
 
 	def update_alpha2(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.alpha2 = eval(self.alpha2_input.text())
+		try:
+			self.alpha2 = parseNumber(self.alpha2_input.text())
 			self.alpha2_input.setPlaceholderText(str(self.alpha2))
 			self.plotAtoms()
 
@@ -8146,9 +8121,8 @@ class SimulatorWidget(QWidget):
 			x = self.alpha2_error.exec()
 
 	def update_beta2(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.beta2 = eval(self.beta2_input.text())
+		try:
+			self.beta2 = parseNumber(self.beta2_input.text())
 			self.beta2_input.setPlaceholderText(str(self.beta2))
 			self.plotAtoms()
 
@@ -8165,9 +8139,8 @@ class SimulatorWidget(QWidget):
 			x = self.beta2_error.exec()
 
 	def update_alpha3(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.alpha3 = eval(self.alpha3_input.text())
+		try:
+			self.alpha3 = parseNumber(self.alpha3_input.text())
 			self.alpha3_input.setPlaceholderText(str(self.alpha3))
 			self.plotAtoms()
 
@@ -8184,9 +8157,8 @@ class SimulatorWidget(QWidget):
 			x = self.alpha3_error.exec()
 
 	def update_beta3(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.beta3 = eval(self.beta3_input.text())
+		try:
+			self.beta3 = parseNumber(self.beta3_input.text())
 			self.beta3_input.setPlaceholderText(str(self.beta3))
 			self.plotAtoms()
 
@@ -8203,9 +8175,8 @@ class SimulatorWidget(QWidget):
 			x = self.beta3_error.exec()
 
 	def update_eta(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.eta = eval(self.eta_input.text())
+		try:
+			self.eta = parseNumber(self.eta_input.text())
 			self.eta_input.setPlaceholderText(str(self.eta))
 			self.plotAtoms()
 
@@ -8222,9 +8193,8 @@ class SimulatorWidget(QWidget):
 			x = self.eta_error.exec()
 
 	def update_xi(self):
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.xi = eval(self.xi_input.text())
+		try:
+			self.xi = parseNumber(self.xi_input.text())
 			self.xi_input.setPlaceholderText(str(self.xi))
 			self.plotAtoms()
 
@@ -8441,9 +8411,8 @@ class SimulatorWidget(QWidget):
 
 	def update_vmax_fft(self):
 
-		try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
-			self.vmax_fft = eval(self.vmax_fft_input.text())
+		try:
+			self.vmax_fft = parseNumber(self.vmax_fft_input.text())
 			self.vmax_fft_input.setPlaceholderText(str(self.vmax_fft))
 			self.plotAtoms()
 
@@ -9593,9 +9562,9 @@ class SimulatorWidget(QWidget):
 		apply exact width and height to the most recent FFT selection
 		"""
 		try:
-			width = eval(self.fft_width_input.text())
-			height = eval(self.fft_height_input.text())
-			angle = eval(self.fft_angle_input.text())
+			width = parseNumber(self.fft_width_input.text())
+			height = parseNumber(self.fft_height_input.text())
+			angle = parseNumber(self.fft_angle_input.text())
 
 		except ValueError:
 			return
@@ -10806,12 +10775,11 @@ class SimulatorWidget(QWidget):
 
 	def updateSigma(self):
 		if self.filter_btn.isChecked():
-			try: 	# I used eval() instead of float() in case an input is a mathematical expression like '3.2-1.9'
-				# https://stackoverflow.com/questions/9383740/what-does-pythons-eval-do
+			try:
 				if self.sigma_input.text() == '':
 					self.sigma = 0
 				else:
-					self.sigma = eval(self.sigma_input.text()) #float(self.a_input.text())
+					self.sigma = parseNumber(self.sigma_input.text()) #float(self.a_input.text())
 					self.sigma_input.setPlaceholderText(str(self.sigma))
 
 				if self.sigma < 0:
