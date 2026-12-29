@@ -1634,13 +1634,13 @@ class SimulatorWidget(QWidget):
 		self.image_tabs.addTab(self.image_tab, "Basic")
 		self.image_tabs.addTab(self.drift_tab, "Drift")
 
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 
 		# Pixels
 		self.pix_res_label = QLabel("Real resolution: " + "       %.3f nm/pix"  % (self.realResolution) +
 		 "\nK-space resolution: " + "%.3f nm⁻¹/pix"  % (self.kResolution), self)
 
-		hbox0 = QHBoxLayout(self)
+		hbox0 = QHBoxLayout()
 		hbox0.addWidget(self.pix_res_label)
 
 		vlayout.addLayout(hbox0)
@@ -1667,7 +1667,7 @@ class SimulatorWidget(QWidget):
 		# self.pix_SliderLabel.setAlignment(Qt.AlignCenter | Qt.AlignVCenter)
 		self.pix_SliderLabel.setMinimumWidth(30)
 
-		hbox = QHBoxLayout(self)
+		hbox = QHBoxLayout()
 		hbox.addWidget(self.pix_label)
 		hbox.addWidget(self.pix_input)
 		hbox.addWidget(self.pix_SliderLabel)
@@ -1696,7 +1696,7 @@ class SimulatorWidget(QWidget):
 		self.L_btn.clicked.connect(self.updateL)
 		self.L_btn.setAutoDefault(False)
 
-		hbox2 = QHBoxLayout(self)
+		hbox2 = QHBoxLayout()
 		hbox2.addWidget(self.length_Label)
 		hbox2.addWidget(self.L_input)
 		hbox2.addWidget(self.L_Label)
@@ -1755,7 +1755,7 @@ class SimulatorWidget(QWidget):
 		# self.pix_SliderLabel.setAlignment(Qt.AlignCenter | Qt.AlignVCenter)
 		self.center_SliderLabel.setMinimumWidth(30)
 
-		hbox4 = QHBoxLayout(self)
+		hbox4 = QHBoxLayout()
 		hbox4.addWidget(self.center_label)
 		hbox4.addWidget(self.center_input)
 		hbox4.addWidget(self.center_SliderLabel)
@@ -1766,12 +1766,12 @@ class SimulatorWidget(QWidget):
 
 		self.image_tab.setLayout(vlayout)
 
-		drift_layout = QVBoxLayout(self)
+		drift_layout = QVBoxLayout()
 		drift_layout.setAlignment(Qt.AlignTop)
 		drift_layout.addWidget(self.initDriftParameters())
 		self.drift_tab.setLayout(drift_layout)
 
-		main_layout = QVBoxLayout(self)
+		main_layout = QVBoxLayout()
 		main_layout.setContentsMargins(4, 4, 4, 4)
 
 		main_layout.addWidget(self.image_tabs)
@@ -2125,17 +2125,17 @@ class SimulatorWidget(QWidget):
 	def initCalcWidget(self):
 		groupBox = QGroupBox("SPM image time estimator")
 		groupBox.setToolTip("Calculate estimated time to take STM topography")
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 
 		self.calc_topo_btn = QCheckBox("Calculate     ")
 		self.calc_topo_btn.setChecked(False)
 		self.calc_topo_btn.stateChanged.connect(self.update_calc)
 		self.calc_topo_btn.setToolTip("Check to calculate")
 
-		hbox = QHBoxLayout(self)
+		hbox = QHBoxLayout()
 		hbox.addWidget(self.calc_topo_btn)
 
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 		vlayout.setAlignment(Qt.AlignTop)
 		# vlayout.addLayout(hbox)
 
@@ -2165,7 +2165,7 @@ class SimulatorWidget(QWidget):
 		hbox.addWidget(self.topo_eta_label)
 
 
-		hbox2 = QHBoxLayout(self)
+		hbox2 = QHBoxLayout()
 		hbox2.addWidget(self.vt_label)
 		hbox2.addWidget(self.vt_input)
 		hbox2.addWidget(self.vt_nm_label)
@@ -2226,17 +2226,17 @@ class SimulatorWidget(QWidget):
 	def initMapCalcWidget(self):
 		groupBox = QGroupBox("Spectroscopy map time estimator")
 		groupBox.setToolTip("Calculate estimated time to take spectroscopy map")
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 
 		self.calc_map_btn = QCheckBox("Calculate     ")
 		self.calc_map_btn.setChecked(False)
 		self.calc_map_btn.stateChanged.connect(self.update_map_calc)
 		self.calc_map_btn.setToolTip("Check to calculate")
 
-		hbox = QHBoxLayout(self)
+		hbox = QHBoxLayout()
 		hbox.addWidget(self.calc_map_btn)
 
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 		vlayout.setAlignment(Qt.AlignTop)
 		# vlayout.addLayout(hbox)
 
@@ -2264,7 +2264,7 @@ class SimulatorWidget(QWidget):
 		hbox.addWidget(self.map_eta_label)
 
 
-		hbox2 = QHBoxLayout(self)
+		hbox2 = QHBoxLayout()
 		hbox2.addWidget(self.tps_label)
 		hbox2.addWidget(self.tps_input)
 		hbox2.addWidget(self.tps_s_label)
@@ -6781,13 +6781,13 @@ class SimulatorWidget(QWidget):
 		self.symm_btn_group.addButton(self.sq1btn)
 		self.symm_btn_group.addButton(self.stripe1btn)
 
-		h1box = QHBoxLayout(self)
+		h1box = QHBoxLayout()
 		h1box.addWidget(self.hex1btn)
 		h1box.addWidget(self.sq1btn)
 		h1box.addWidget(self.stripe1btn)
 
 		# Add symmetry button widgets
-		self.tab1a.layout = QVBoxLayout(self)
+		self.tab1a.layout = QVBoxLayout()
 		self.tab1a.layout.addWidget(self.symm_label)
 		self.tab1a.layout.addLayout(h1box)
 
@@ -6814,7 +6814,7 @@ class SimulatorWidget(QWidget):
 		self.a_btn.setAutoDefault(False)
 
 
-		h2box = QHBoxLayout(self)
+		h2box = QHBoxLayout()
 		h2box.addWidget(self.a_label)
 		h2box.addWidget(self.a_input)
 		h2box.addWidget(self.a_nm_Label)
@@ -6839,7 +6839,7 @@ class SimulatorWidget(QWidget):
 		self.strain1_frame_dropdown.setToolTip("Local: strain axes rotate with the lattice. Global: strain axes stay fixed to the image x/y axes.")
 		self.strain1_frame_dropdown.currentTextChanged.connect(self.update_strain1_frame)
 
-		strain1_frame_box = QHBoxLayout(self)
+		strain1_frame_box = QHBoxLayout()
 		strain1_frame_box.addWidget(self.strain1_frame_label)
 		strain1_frame_box.addWidget(self.strain1_frame_dropdown)
 
@@ -6885,21 +6885,21 @@ class SimulatorWidget(QWidget):
 		self.e22_input.setToolTip("Strain tensor elements")
 
 
-		h3box = QHBoxLayout(self)
+		h3box = QHBoxLayout()
 		h3box.addWidget(self.e11_label)
 		h3box.addWidget(self.e11_input)
 		h3box.addWidget(self.e11_SliderLabel)
 		h3box.addWidget(self.e11_btn)
 
 
-		h4box = QHBoxLayout(self)
+		h4box = QHBoxLayout()
 		h4box.addWidget(self.e12_label)
 		h4box.addWidget(self.e12_input)
 		h4box.addWidget(self.e12_SliderLabel)
 		h4box.addWidget(self.e12_btn)
 
 
-		h5box = QHBoxLayout(self)
+		h5box = QHBoxLayout()
 		h5box.addWidget(self.e22_label)
 		h5box.addWidget(self.e22_input)
 		h5box.addWidget(self.e22_SliderLabel)
@@ -6907,7 +6907,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Put all the strain widgets into tab2
-		self.tab2a.layout = QVBoxLayout(self)
+		self.tab2a.layout = QVBoxLayout()
 		self.tab2a.layout.addLayout(strain1_frame_box)
 		self.tab2a.layout.addWidget(self.strain1_label)
 		self.tab2a.layout.addLayout(h3box)
@@ -6946,7 +6946,7 @@ class SimulatorWidget(QWidget):
 		self.Asite1.toggled.connect(self.updateOrigin1)
 		self.Bsite1.toggled.connect(self.updateOrigin1)
 
-		h6box = QHBoxLayout(self)
+		h6box = QHBoxLayout()
 		h6box.addWidget(self.hollowsite1)
 		h6box.addWidget(self.Asite1)
 		h6box.addWidget(self.Bsite1)
@@ -6976,7 +6976,7 @@ class SimulatorWidget(QWidget):
 		self.alpha1_btn.setToolTip("Weight of sublattice A")
 
 
-		h7box = QHBoxLayout(self)
+		h7box = QHBoxLayout()
 		h7box.addWidget(self.alpha1_label)
 		h7box.addWidget(self.alpha1_input)
 		h7box.addWidget(self.alpha1_btn)
@@ -7002,7 +7002,7 @@ class SimulatorWidget(QWidget):
 		self.beta1_btn.setToolTip("Weight of sublattice B")
 
 
-		h8box = QHBoxLayout(self)
+		h8box = QHBoxLayout()
 		h8box.addWidget(self.beta1_label)
 		h8box.addWidget(self.beta1_input)
 		h8box.addWidget(self.beta1_btn)
@@ -7015,7 +7015,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Add honeycomb/dots button widgets to the tab 3
-		self.tab3a.layout = QVBoxLayout(self)
+		self.tab3a.layout = QVBoxLayout()
 		self.tab3a.layout.addWidget(self.origin1label)
 		self.tab3a.layout.addLayout(h6box)
 
@@ -7036,7 +7036,7 @@ class SimulatorWidget(QWidget):
 		self.tab3a.layout.setSpacing(1)
 
 
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 		vlayout.addWidget(self.lat1tabs)
 		lat1groupBox.setLayout(vlayout)
 		vlayout.setSpacing(1)
@@ -7085,13 +7085,13 @@ class SimulatorWidget(QWidget):
 		self.symm2_btn_group.addButton(self.sq2btn)
 		self.symm2_btn_group.addButton(self.stripe2btn)
 
-		h1box = QHBoxLayout(self)
+		h1box = QHBoxLayout()
 		h1box.addWidget(self.hex2btn)
 		h1box.addWidget(self.sq2btn)
 		h1box.addWidget(self.stripe2btn)
 
 		# Add symmetry button widgets to tab
-		self.tab1b.layout = QVBoxLayout(self)
+		self.tab1b.layout = QVBoxLayout()
 		self.tab1b.layout.addWidget(self.symm_label)
 		self.tab1b.layout.addLayout(h1box)
 
@@ -7126,7 +7126,7 @@ class SimulatorWidget(QWidget):
 		self.b_btn.setFixedWidth(60)
 		self.b_btn.setMinimumHeight(15)
 
-		h2box = QHBoxLayout(self)
+		h2box = QHBoxLayout()
 		h2box.addWidget(self.b_label)
 		h2box.addWidget(self.b_input)
 		h2box.addWidget(self.b_nm_Label)
@@ -7160,7 +7160,7 @@ class SimulatorWidget(QWidget):
 		self.theta_tw_btn.setAutoDefault(False)
 		self.theta_tw_btn.setMinimumHeight(15)
 
-		h7box = QHBoxLayout(self)
+		h7box = QHBoxLayout()
 		h7box.addWidget(self.thetatw_input)
 		h7box.addWidget(self.thetatwLabel)
 		h7box.addWidget(self.theta_tw_btn)
@@ -7180,7 +7180,7 @@ class SimulatorWidget(QWidget):
 		self.strain2_frame_dropdown.setToolTip("Local: strain axes rotate with the lattice. Global: strain axes stay fixed to the image x/y axes.")
 		self.strain2_frame_dropdown.currentTextChanged.connect(self.update_strain2_frame)
 
-		strain2_frame_box = QHBoxLayout(self)
+		strain2_frame_box = QHBoxLayout()
 		strain2_frame_box.addWidget(self.strain2_frame_label)
 		strain2_frame_box.addWidget(self.strain2_frame_dropdown)
 
@@ -7232,21 +7232,21 @@ class SimulatorWidget(QWidget):
 		self.d22_input.setToolTip("Strain tensor elements")
 
 
-		h3box = QHBoxLayout(self)
+		h3box = QHBoxLayout()
 		h3box.addWidget(self.d11_label)
 		h3box.addWidget(self.d11_input)
 		h3box.addWidget(self.d11_SliderLabel)
 		h3box.addWidget(self.d11_btn)
 
 
-		h4box = QHBoxLayout(self)
+		h4box = QHBoxLayout()
 		h4box.addWidget(self.d12_label)
 		h4box.addWidget(self.d12_input)
 		h4box.addWidget(self.d12_SliderLabel)
 		h4box.addWidget(self.d12_btn)
 
 
-		h5box = QHBoxLayout(self)
+		h5box = QHBoxLayout()
 		h5box.addWidget(self.d22_label)
 		h5box.addWidget(self.d22_input)
 		h5box.addWidget(self.d22_SliderLabel)
@@ -7255,7 +7255,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Put all the strain widgets into tab2b
-		self.tab2b.layout = QVBoxLayout(self)
+		self.tab2b.layout = QVBoxLayout()
 		self.tab2b.layout.addLayout(strain2_frame_box)
 		self.tab2b.layout.addWidget(self.strain2_label)
 		self.tab2b.layout.addLayout(h3box)
@@ -7293,7 +7293,7 @@ class SimulatorWidget(QWidget):
 		self.Asite2.toggled.connect(self.updateOrigin2)
 		self.Bsite2.toggled.connect(self.updateOrigin2)
 
-		h6box = QHBoxLayout(self)
+		h6box = QHBoxLayout()
 		h6box.addWidget(self.hollowsite2)
 		h6box.addWidget(self.Asite2)
 		h6box.addWidget(self.Bsite2)
@@ -7322,7 +7322,7 @@ class SimulatorWidget(QWidget):
 		self.alpha2_btn.setToolTip("Weight of sublattice A")
 
 
-		h7box = QHBoxLayout(self)
+		h7box = QHBoxLayout()
 		h7box.addWidget(self.alpha2_label)
 		h7box.addWidget(self.alpha2_input)
 		h7box.addWidget(self.alpha2_btn)
@@ -7348,7 +7348,7 @@ class SimulatorWidget(QWidget):
 		self.beta2_btn.setToolTip("Weight of sublattice B")
 
 
-		h8box = QHBoxLayout(self)
+		h8box = QHBoxLayout()
 		h8box.addWidget(self.beta2_label)
 		h8box.addWidget(self.beta2_input)
 		h8box.addWidget(self.beta2_btn)
@@ -7356,7 +7356,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Add honeycomb/dots button widgets to the tab 3
-		self.tab3b.layout = QVBoxLayout(self)
+		self.tab3b.layout = QVBoxLayout()
 		self.tab3b.layout.addWidget(self.origin2label)
 		self.tab3b.layout.addLayout(h6box)
 		self.tab3b.layout.addWidget(self.sublattices_label)
@@ -7375,7 +7375,7 @@ class SimulatorWidget(QWidget):
 		self.tab3b.layout.setSpacing(1)
 
 
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 		vlayout.addWidget(self.lat2tabs)
 		vlayout.setSpacing(2)
 
@@ -7425,13 +7425,13 @@ class SimulatorWidget(QWidget):
 		self.symm3_btn_group.addButton(self.sq3btn)
 		self.symm3_btn_group.addButton(self.stripe3btn)
 
-		h1box = QHBoxLayout(self)
+		h1box = QHBoxLayout()
 		h1box.addWidget(self.hex3btn)
 		h1box.addWidget(self.sq3btn)
 		h1box.addWidget(self.stripe3btn)
 
 		# Add symmetry button widgets to tab
-		self.tab1c.layout = QVBoxLayout(self)
+		self.tab1c.layout = QVBoxLayout()
 		self.tab1c.layout.addWidget(self.symm_label)
 		self.tab1c.layout.addLayout(h1box)
 
@@ -7467,7 +7467,7 @@ class SimulatorWidget(QWidget):
 		self.c_btn.setMinimumHeight(15)
 
 
-		h2box = QHBoxLayout(self)
+		h2box = QHBoxLayout()
 		h2box.addWidget(self.c_label)
 		h2box.addWidget(self.c_input)
 		h2box.addWidget(self.c_nm_Label)
@@ -7505,7 +7505,7 @@ class SimulatorWidget(QWidget):
 		self.thetatwLabel.setMinimumHeight(15)
 		self.theta_tw2_btn.setMinimumHeight(15)
 
-		h7box = QHBoxLayout(self)
+		h7box = QHBoxLayout()
 		h7box.addWidget(self.thetatw2_input)
 		h7box.addWidget(self.thetatwLabel)
 		h7box.addWidget(self.theta_tw2_btn)
@@ -7526,7 +7526,7 @@ class SimulatorWidget(QWidget):
 		self.strain3_frame_dropdown.setToolTip("Local: strain axes rotate with the lattice. Global: strain axes stay fixed to the image x/y axes.")
 		self.strain3_frame_dropdown.currentTextChanged.connect(self.update_strain3_frame)
 
-		strain3_frame_box = QHBoxLayout(self)
+		strain3_frame_box = QHBoxLayout()
 		strain3_frame_box.addWidget(self.strain3_frame_label)
 		strain3_frame_box.addWidget(self.strain3_frame_dropdown)
 
@@ -7577,21 +7577,21 @@ class SimulatorWidget(QWidget):
 		self.f22_input.setToolTip("Strain tensor elements")
 
 
-		h3box = QHBoxLayout(self)
+		h3box = QHBoxLayout()
 		h3box.addWidget(self.f11_label)
 		h3box.addWidget(self.f11_input)
 		h3box.addWidget(self.f11_SliderLabel)
 		h3box.addWidget(self.f11_btn)
 
 
-		h4box = QHBoxLayout(self)
+		h4box = QHBoxLayout()
 		h4box.addWidget(self.f12_label)
 		h4box.addWidget(self.f12_input)
 		h4box.addWidget(self.f12_SliderLabel)
 		h4box.addWidget(self.f12_btn)
 
 
-		h5box = QHBoxLayout(self)
+		h5box = QHBoxLayout()
 		h5box.addWidget(self.f22_label)
 		h5box.addWidget(self.f22_input)
 		h5box.addWidget(self.f22_SliderLabel)
@@ -7599,7 +7599,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Put all the strain widgets into tab2b
-		self.tab2c.layout = QVBoxLayout(self)
+		self.tab2c.layout = QVBoxLayout()
 		self.tab2c.layout.addLayout(strain3_frame_box)
 		self.tab2c.layout.addWidget(self.strain3_label)
 		self.tab2c.layout.addLayout(h3box)
@@ -7637,7 +7637,7 @@ class SimulatorWidget(QWidget):
 		self.Asite3.toggled.connect(self.updateOrigin3)
 		self.Bsite3.toggled.connect(self.updateOrigin3)
 
-		h6box = QHBoxLayout(self)
+		h6box = QHBoxLayout()
 		h6box.addWidget(self.hollowsite3)
 		h6box.addWidget(self.Asite3)
 		h6box.addWidget(self.Bsite3)
@@ -7665,7 +7665,7 @@ class SimulatorWidget(QWidget):
 		self.alpha3_btn.setToolTip("Weight of sublattice A")
 
 
-		h7box = QHBoxLayout(self)
+		h7box = QHBoxLayout()
 		h7box.addWidget(self.alpha3_label)
 		h7box.addWidget(self.alpha3_input)
 		h7box.addWidget(self.alpha3_btn)
@@ -7691,7 +7691,7 @@ class SimulatorWidget(QWidget):
 		self.beta3_btn.setToolTip("Weight of sublattice B")
 
 
-		h8box = QHBoxLayout(self)
+		h8box = QHBoxLayout()
 		h8box.addWidget(self.beta3_label)
 		h8box.addWidget(self.beta3_input)
 		h8box.addWidget(self.beta3_btn)
@@ -7704,7 +7704,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Add honeycomb/dots button widgets to the tab 3
-		self.tab3c.layout = QVBoxLayout(self)
+		self.tab3c.layout = QVBoxLayout()
 		self.tab3c.layout.addWidget(self.origin3label)
 		self.tab3c.layout.addLayout(h6box)
 		self.tab3c.layout.addWidget(self.sublattices_label)
@@ -7726,7 +7726,7 @@ class SimulatorWidget(QWidget):
 
 
 		# Add tabs to a QVBoxLayout to be able to set the whole groupbox layout to the tabs
-		vlayout = QVBoxLayout(self)
+		vlayout = QVBoxLayout()
 		vlayout.addWidget(self.lat3tabs)
 		vlayout.setSpacing(2)
 
@@ -8415,7 +8415,7 @@ class SimulatorWidget(QWidget):
 		vlayout2.addWidget(self.vmax_fft_input)
 		vlayout2.addWidget(self.vmax_fft_btn)
 
-		hlayout3 = QHBoxLayout(self)
+		hlayout3 = QHBoxLayout()
 		hlayout3.addLayout(vlayout)
 		hlayout3.addLayout(vlayout2)
 
@@ -10910,13 +10910,6 @@ class SimulatorWidget(QWidget):
 				self.refreshExperimentalLineProfileData()
 
 			pass
-
-	# TO SUPPRESS QLAYOUT WARNING IN TERMINAL. from: https://stackoverflow.com/questions/25660597/hide-critical-pyqt-warning-when-clicking-a-checkboc
-	def handler(msg_type, msg_log_context, msg_string):
-  	  pass
-
-	qInstallMessageHandler(handler)
-
 
 # explicit function to normalize the 2D matrix.
 def mat2gray(Z_un):
