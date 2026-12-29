@@ -64,6 +64,20 @@ class Window(QMainWindow):
         self.show()
 
 
+    def showAbout(self):
+        about = QMessageBox(self)
+        about.setWindowTitle("About PyAtoms")
+        about.setText(f"<b>{self.windowTitle()}</b>")
+        about.setInformativeText(
+            "An interactive simulator for scanning probe microscopy images.<br><br>"
+            "Developed by Christopher Gutiérrez, Asari G. Prado, and Jacob González.<br><br>"
+            "If you use PyAtoms in your research, please cite our "
+            '<a href="https://arxiv.org/abs/2412.18332">paper</a>.'
+        )
+        about.setTextFormat(Qt.RichText)
+        about.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        about.setStandardButtons(QMessageBox.Ok)
+        about.exec()
 
     ## Tried to change the numbers here to change the size of the window but it doesnt work?
     def initGeo(self): 
@@ -306,6 +320,14 @@ class Window(QMainWindow):
         self.topControlsTabs.addTab(mainControlsPage, "Main controls")
         self.topControlsTabs.addTab(analysisToolsPage,"Analysis tools")
         self.topControlsTabs.addTab(experimentalPage,"Experimental comparison")
+
+        # about button in the corner of the tab bar
+        aboutButton = QToolButton(self.topControlsTabs)
+        aboutButton.setText("About")
+        aboutButton.setAutoRaise(True)
+        aboutButton.setToolTip("About PyAtoms and citation information")
+        aboutButton.clicked.connect(self.showAbout)
+        self.topControlsTabs.setCornerWidget(aboutButton, Qt.TopRightCorner)
 
         self.topControlsTabs.currentChanged.connect(
             lambda index: QTimer.singleShot(
