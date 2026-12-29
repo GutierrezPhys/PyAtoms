@@ -143,13 +143,15 @@ def calculateMoireWavelength(a1, a2, theta_degrees):
     the returned wavelength is in nanometers
     """
 
-    # numpy trig functions expect angles in radians
+    # reduce the angle to within -180 and 180 degrees
+    theta_degrees = theta_degrees - 360 * np.round(theta_degrees / 360)
     theta_radians = np.radians(theta_degrees)
 
-    denominator = np.sqrt(a1**2 + a2**2 - 2 * a1 * a2 * np.cos(theta_radians))
+    # equivalent formulation to avoid cancellation at small twist angles
+    denominator = np.sqrt((a1 - a2)**2 + 4 * a1 * a2 * np.sin(theta_radians / 2)**2)
 
     # identical and aligned lattices have an infinite moire wavelength
-    if np.isclose(denominator, 0):
+    if denominator == 0:
         return np.inf
 
     return (a1 * a2) / denominator
