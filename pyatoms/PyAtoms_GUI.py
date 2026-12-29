@@ -524,18 +524,26 @@ class Window(QMainWindow):
     # Overriding keyPressEvent so that if the escape button is pressed, it doesn't automatically close the program
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Escape:
-            # print("Esc clicked")
-            self.esc_error = QMessageBox()
-            self.esc_error.setWindowTitle("Warning!")
-            self.esc_error.setText("Escape button pressed. Do you want to exit the program?")
-            self.esc_error.setIcon(QMessageBox.Warning)
-            self.esc_error.setStandardButtons(QMessageBox.Cancel)
-            self.esc_error.addButton(QPushButton("Exit program"), QMessageBox.NoRole) # Add a custom button, from https://stackoverflow.com/questions/15682665/how-to-add-custom-button-to-a-qmessagebox-in-pyqt4
-            x = self.esc_error.exec()
-            # print((x))
-            if x == 0: # if x =0, this means the Exit program button was clicked (found out by just printing the value of x for each button)
-                sys.exit(app.exec_()) # Exit program if the exit button was clicked
+            dialog = QMessageBox(self)
+            dialog.setWindowTitle("Warning!")
+            dialog.setText("Escape button pressed. Do you want to exit the program?")
+            dialog.setIcon(QMessageBox.Warning)
+            dialog.setStandardButtons(QMessageBox.Cancel)
 
+            exit_button = dialog.addButton("Exit program", QMessageBox.AcceptRole)
+
+            dialog.setDefaultButton(QMessageBox.Cancel)
+            dialog.setEscapeButton(QMessageBox.Cancel)
+
+            dialog.exec()
+
+            if dialog.clickedButton() == exit_button:
+                self.close()
+
+            event.accept()
+
+        else:
+            super().keyPressEvent(event)
 
 
 
