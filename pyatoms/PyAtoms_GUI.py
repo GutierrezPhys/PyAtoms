@@ -20,7 +20,6 @@ Modification Log
 """
 
 import sys
-import time
 from pathlib import Path
 
 # PyQT imports for creating widgets/etc
@@ -30,6 +29,7 @@ from qtpy.QtGui import * #QPainter, QColor, QPixmap, QFont
 
 # import the simulator wwidget which creates the controls and plots
 from .PyAtoms_Widgets import SimulatorWidget
+from .splashscreen import STMSplashScreen
 
 
 
@@ -551,50 +551,23 @@ def main():
     # creating the qt application
     app = QApplication(sys.argv)
 
-    # Create splash screen (loading screen) from https://gist.github.com/345161974/8897f9230006d51803c987122b3d4f17
-    # splash_pix = QPixmap("logo_magma_Small.png")
-
     logo_path = Path(__file__).resolve().parent / "logo_magma_Small.png"
-    splash_pix = QPixmap(str(logo_path))
-    
-    # splash_pix.scaledToHeight(240, Qt.SmoothTransformation)
-    splash = QSplashScreen(splash_pix, Qt.WindowStaysOnTopHint) # WindowStaysOnTopHint: to keep it above all the other windows on the desktop.
-    # splash.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint) # I commented this out and it fixed the issues of it reappearing after clicking away and back from hte gui
-    splash.setEnabled(False)
+    pixmap = QPixmap(str(logo_path))
 
-    fontsize=40
-    font = splash.font()
-    font.setPixelSize(fontsize)
-    font.setWeight(QFont.Bold)
-    splash.setFont(font)
+    main_window = None
 
-    # adding progress bar
-    progressBar = QProgressBar(splash)
-    progressBar.setMaximum(10)
-    progressBar.setGeometry(0, splash_pix.height() - 50, splash_pix.width(), 20)
+    if pixmap.isNull():
+        main_window = Window()
 
-    splash.show()
-    splash.showMessage("<h1><font color='white'>Loading...</font></h1>",Qt.AlignBottom, Qt.black)
-    
+    else: 
+        splash = STMSplashScreen(pixmap)
 
-    for i in range(1, 12):
-        progressBar.setValue(i)
-        t = time.time()
-        while time.time() < t + 0.1:
-           app.processEvents()
+        def open_main_window():
+            nonlocal main_window
+            main_window = Window()
+            splash.finish(main_window)
 
-    # Simulate something that takes time
-    time.sleep(1)
-
-    # creating a window object
-    main = Window()
-       
-    # showing the window
-    #    main.show()
-
-    splash.finish(main) # Remove the splash when the_editor has finished setting itself up.
-
-    splash.close()
+        splash.start(open_main_window)
 
     # loop
     sys.exit(app.exec_())
