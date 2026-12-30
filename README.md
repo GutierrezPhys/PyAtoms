@@ -58,11 +58,13 @@ After installation, launch PyAtoms by typing:
 pyatoms
 ```
 
-### Standalone Windows installer
+### Windows installer
 
-For 64-bit Windows systems, download `PyAtoms-Setup-2.1.4.exe` from the [GitHub releases page](https://github.com/GutierrezPhys/PyAtoms/releases).
+For 64-bit Windows 10 or newer, download `PyAtoms-Online-Setup-2.1.4.exe` from the [GitHub releases page](https://github.com/GutierrezPhys/PyAtoms/releases).
 
-Run the installer and launch PyAtoms from the Start menu or desktop shortcut. A separate Python installation is not required.
+Run the installer and launch PyAtoms from the Start menu or optional desktop shortcut. An internet connection is required during installation to download Python and the necessary dependencies. A separate Python installation is not required, and PyAtoms can be used offline after installation.
+
+To update an existing installer-based installation, uninstall the previous version first.
 
 ### Run from source
 
@@ -125,7 +127,7 @@ PyAtoms can also be run directly from the source code.
 - PyQt5 and PyQt6 are supported through QtPy (since 02-Sep-2026). PyQt6 is installed by default when installing PyAtoms through pip.
 - The standalone macOS installer has not yet been updated for v2.1.4. Use the pip or source installation instructions above.
 
-### For Windows users:
+### For Windows users installing with pip or running from source:
 - Make sure python is installed and that its path is set in your environment
 - To check if it is, open the command line and type
     ```
