@@ -1,7 +1,7 @@
 # PyAtoms
 
 
-Simulates scanning probe microscopy (SPM) images. Please read our preprint describing PyAtoms: <a href="https://arxiv.org/abs/2412.18332" target="__blank" rel="noopener noreferrer"> https://arxiv.org/abs/2412.18332. </a>
+Simulates scanning probe microscopy (SPM) images. Please [cite our paper](#citation) if you use PyAtoms in your research.
 
 (Formerly named: SPM Simulator, Atom Simulator)
 
@@ -11,15 +11,19 @@ Simulates scanning probe microscopy (SPM) images. Please read our preprint descr
 - Local and global homogeneous strain, relative lattice rotation, and simulated STM scan drift
 - Forward and inverse moiré calculations
 - Gaussian low-pass filtering and selective 2D FFT filtering
-- Import, processing, and side-by-side comparison of experimental STM data
+- Import, processing, and side-by-side comparison of experimental STM data (Nanonis, Gwyddion, Anfatec, and ASCII image matrices)
 - Interactive line profiles with adjustable averaging width and CSV export
 - SPM image and spectroscopy map time estimators, simulation image export, and settings import
 
 
 ![image](https://github.com/user-attachments/assets/a84ece07-8a82-46be-b27d-05cc498e37b8)
 
+## Citation
 
-### Dependencies:
+Our preprint describing PyAtoms is available on [arXiv](https://arxiv.org/abs/2412.18332). Citation metadata for the software are provided in [CITATION.cff](CITATION.cff).
+
+
+## Dependencies:
 - Python 3.10 or newer
 - NumPy
 - Matplotlib
@@ -53,6 +57,14 @@ After installation, launch PyAtoms by typing:
 ```bash
 pyatoms
 ```
+
+### Windows installer
+
+For 64-bit Windows 10 or newer, download `PyAtoms-Online-Setup-2.1.4.exe` from the [GitHub releases page](https://github.com/GutierrezPhys/PyAtoms/releases).
+
+Run the installer and launch PyAtoms from the Start menu or optional desktop shortcut. An internet connection is required during installation to download Python and the necessary dependencies. A separate Python installation is not required, and PyAtoms can be used offline after installation.
+
+To update an existing installer-based installation, uninstall the previous version first.
 
 ### Run from source
 
@@ -113,9 +125,9 @@ PyAtoms can also be run directly from the source code.
 ## Known issues and compatibility
 
 - PyQt5 and PyQt6 are supported through QtPy (since 02-Sep-2026). PyQt6 is installed by default when installing PyAtoms through pip.
-- The standalone Windows and macOS installers have not yet been updated for v2.1.3. Use the pip or source installation instructions above.
+- The standalone macOS installer has not yet been updated for v2.1.4. Use the pip or source installation instructions above.
 
-### For Windows users:
+### For Windows users installing with pip or running from source:
 - Make sure python is installed and that its path is set in your environment
 - To check if it is, open the command line and type
     ```
@@ -238,7 +250,10 @@ Note that many simulation parameter fields accept typical mathematical operation
     - Inverse calculation: Select the layer pair, enter three of the four parameters (two lattice constants, relative twist angle, and moiré wavelength), leave one blank, and click `Calculate missing value`. The scalar inverse calculation is intended for lattices of the same symmetry. Click `Apply result` to transfer an unambiguous result to the simulation; the inverse twist angle specifies a magnitude.
 
 10. Experimental STM data
-    - Click `Import STM file`, or drag and drop a supported file onto the PyAtoms window. Nanonis `.sxm` and Gwyddion `.gwy` image files are supported.
+    - Click `Import STM file`, or drag and drop a supported file onto the PyAtoms window.
+    - Supported formats include Nanonis `.sxm` files, Gwyddion `.gwy` files, Anfatec `.txt` parameter files with associated `.int` image files, and ASCII image matrices (`.txt` and `.csv`).
+    - When importing Anfatec data, keep the parameter file and its associated image files in the same directory and select the parameter file.
+    - For ASCII image matrices, PyAtoms reads the physical calibration from the header when available. Otherwise, enter the physical scan width and height, signal units, and row orientation in the calibration dialog before importing the image.
     - Select the channel and scan direction from the available data. The experimental real-space image and FFT are shown alongside the simulation.
     - `Leveling`: None, Mean, or Plane. `Line flattening`: None, Mean, Median, or Linear. These operations process the experimental image for comparison; the source file is not changed.
     - `FFT window`: Choose None or Hann to control edge-related spectral leakage in the comparison FFT display. `FFT scale`: Linear or Log to change the displayed Fourier magnitude scaling. These comparison FFT settings do not replace the underlying real-space data used for selective FFT reconstruction.
@@ -260,6 +275,16 @@ Note that many simulation parameter fields accept typical mathematical operation
     ![Comparison of experimental and simulated line profiles](https://github.com/user-attachments/assets/e5f2401b-c979-4cfd-8a2c-a022bec72df6)
 
     *Comparison of normalized line profiles extracted along the same real-space path in the experimental and simulated 2×2 CDW images.*
+
+## Benchmarking
+
+The notebooks and experimental data used for the numerical benchmarking in the manuscript are available in the [benchmarks](benchmarks/) directory.
+
+- [Moiré wavelength validation](benchmarks/moire/): Comparison of analytical moiré wavelengths with the wavelengths extracted from simulated images.
+- [Computational performance](benchmarks/performance/): Execution time benchmarks for single-, bi- and trilayer simulations at different image resolutions.
+- [Experimental STM comparison](benchmarks/experimental/): Comparison of simulated and experimental line profiles for graphite moiré lattices, 3×3 CDWs in NbSe2, and strain-induced 2×2 CDWs in NbSe2.
+
+See the [benchmarking instructions](benchmarks/README.md) for information on reproducing these results.
 
 
 ## Examples
@@ -401,3 +426,8 @@ Note that many simulation parameter fields accept typical mathematical operation
     ![Topological](https://user-images.githubusercontent.com/62832051/182723054-ede96db1-1f19-4eb9-ab59-3f8a60c52b32.png)
     ![Topological_FFT](https://user-images.githubusercontent.com/62832051/182723064-db5399fb-3dcb-4a23-890f-95ff5b65e9d8.png)
 
+## License
+
+PyAtoms is licensed under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later). See [LICENSE](LICENSE) for details.
+
+Third-party components retain their respective licenses.

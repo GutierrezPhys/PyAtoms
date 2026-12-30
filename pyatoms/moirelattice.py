@@ -1,6 +1,7 @@
  # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
-ATOM SIMULATOR Squareatoms
+ATOM SIMULATOR moirelattice
 Created on Mon Nov 15 14:45:06 2021
 @author: Asari
 """
@@ -8,18 +9,6 @@ Created on Mon Nov 15 14:45:06 2021
 import numpy as np
 
 from numpy import fft as npf
-from numpy import cos as cos
-from numpy import sin as sin
-from numpy import tan as tan
-from numpy import arcsin as arcsin
-from numpy import arccos as arccos
-from numpy import arctan as arctan
-
-from numpy import sqrt as sqrt
-from numpy import log as log
-
-from numpy import minimum as minn
-from numpy import maximum as maxx 
 from scipy.ndimage import gaussian_filter
 
 from .hexatoms import hexatoms
@@ -43,27 +32,27 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
 
     ## CREATE FIRST LATTICE ##
     if lattice1 == 'Hexagonal':
-        Z1, fftZ1 = hexatoms(pix, L, a1, theta_im, e11, e12, e22, alpha1, beta1, origin1,center, strain1_frame)
+        Z1, _ = hexatoms(pix, L, a1, theta_im, e11, e12, e22, alpha1, beta1, origin1,center, strain1_frame)
 
     elif lattice1 == 'Square':
-        Z1, fftZ1 = squareatoms(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
+        Z1, _ = squareatoms(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
 
     elif lattice1 == 'Stripes':
-        Z1, fftZ1 = stripes(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
+        Z1, _ = stripes(pix, L, a1, theta_im, e11, e12, e22,center, strain1_frame)
 
 
     ## CREATE SECOND LATTICE ##
     if lattice2 == 'Hexagonal':
-        Z2, fftZ2 = hexatoms(pix, L, a2, theta_tw12, d11, d12, d22, alpha2, beta2, origin2,center, strain2_frame)
+        Z2, _ = hexatoms(pix, L, a2, theta_tw12, d11, d12, d22, alpha2, beta2, origin2,center, strain2_frame)
    
     elif lattice2 == 'Square':
-        Z2, fftZ2 = squareatoms(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
+        Z2, _ = squareatoms(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
 
     elif lattice2 == 'Stripes':
-        Z2, fftZ2 = stripes(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
+        Z2, _ = stripes(pix, L, a2, theta_tw12, d11, d12, d22,center, strain2_frame)
   
 
-    # If only doing bilayer, create the moire lattice: Z = Z1*Z2 and filter it if filter btn is checked
+    # Create the bilayer moire lattice using the selected stacking mode and apply the filter if enabled
     if moireBtn == 'Bilayer':
         if modeBtn == 'Simple':
             if eta<0.0:
@@ -95,13 +84,13 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
     ## CREATE THIRD LATTICE IF TRILAYER MOIRE BUTTON IS CHOSEN ## 
     elif moireBtn == 'Trilayer':
         if lattice3 == 'Hexagonal':
-            Z3, fftZ3 = hexatoms(pix, L, a3, theta_tw23, f11, f12, f22, alpha3, beta3, origin3,center, strain3_frame)
+            Z3, _ = hexatoms(pix, L, a3, theta_tw23, f11, f12, f22, alpha3, beta3, origin3,center, strain3_frame)
             
         elif lattice3 == 'Square':
-            Z3, fftZ3 = squareatoms(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
+            Z3, _ = squareatoms(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
 
         elif lattice3 == 'Stripes':
-            Z3, fftZ3 = stripes(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
+            Z3, _ = stripes(pix, L, a3, theta_tw23, f11, f12, f22,center, strain3_frame)
         
         if modeBtn == 'Simple':
             if eta<0.0:
@@ -119,7 +108,7 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
 
             Z = np.log(1e-6 + Z1 + Z2*np.exp(-xi) + Z3*np.exp(-2*xi))
 
-      # Low pass filter the image if the button is checked:
+        # Low pass filter the image if the button is checked:
         if filter_bool == True: 
 
             Z = gaussian_filter(Z, sigma,mode='mirror') # filter the stacked 3 lattices
@@ -138,8 +127,13 @@ def moirelattice(pix, L, a1, a2, a3, moireBtn, modeBtn, lattice1, lattice2, latt
 
 # explicit function to normalize the 2D matrix.
 def mat2gray(Z_un):
-    Z = (Z_un - np.min(np.min(Z_un)))/(np.max(np.max(Z_un)) - np.min(np.min(Z_un)))
-    return Z
+    Z_min = np.min(Z_un)
+    Z_max = np.max(Z_un)
+
+    if Z_max == Z_min:
+        return np.zeros_like(Z_un)
+
+    return (Z_un - Z_min) / (Z_max - Z_min)
 
 
 def calculateMoireWavelength(a1, a2, theta_degrees):
@@ -150,13 +144,15 @@ def calculateMoireWavelength(a1, a2, theta_degrees):
     the returned wavelength is in nanometers
     """
 
-    # numpy trig functions expect angles in radians
+    # reduce the angle to within -180 and 180 degrees
+    theta_degrees = theta_degrees - 360 * np.round(theta_degrees / 360)
     theta_radians = np.radians(theta_degrees)
 
-    denominator = np.sqrt(a1**2 + a2**2 - 2 * a1 * a2 * np.cos(theta_radians))
+    # equivalent formulation to avoid cancellation at small twist angles
+    denominator = np.sqrt((a1 - a2)**2 + 4 * a1 * a2 * np.sin(theta_radians / 2)**2)
 
     # identical and aligned lattices have an infinite moire wavelength
-    if np.isclose(denominator, 0):
+    if denominator == 0:
         return np.inf
 
     return (a1 * a2) / denominator
@@ -172,15 +168,16 @@ def calculateMoireTwistAngle(a1, a2, wavelength):
     if a1 <= 0 or a2 <= 0 or wavelength <= 0:
         raise ValueError("Lattice constants and wavelength must be positive.")
 
-    cos_theta = (a1**2 + a2**2 - (a1 * a2 / wavelength)**2) / (2 * a1 * a2)
+    # use the half-angle formulation for better precision at small twist angles
+    sin_squared = ((a1 * a2 / wavelength)**2 - (a1 - a2)**2) / (4 * a1 * a2)
 
     # allow for tiny floating point errors near -1 or 1
-    if cos_theta < -1 - 1e-12 or cos_theta > 1 + 1e-12:
+    if sin_squared < -5e-13 or sin_squared > 1 + 5e-13:
         raise ValueError("These values do not produce a real twist angle.")
 
-    cos_theta = np.clip(cos_theta, -1, 1)
+    sin_squared = np.clip(sin_squared, 0, 1)
 
-    return np.degrees(np.arccos(cos_theta))
+    return 2 * np.degrees(np.arcsin(np.sqrt(sin_squared)))
 
 def calculateMoireLatticeConstant(other_lattice, theta_degrees, wavelength):
     """
@@ -213,7 +210,7 @@ def calculateMoireLatticeConstant(other_lattice, theta_degrees, wavelength):
         if solution <= 0:
             raise ValueError("These values do not produce a positive lattice constant.")
 
-        return (solution)
+        return (solution,)
 
     discriminant = B**2 - 4 * A * C
 
@@ -290,8 +287,6 @@ def calculateMixedMoireComponents(lattice1, lattice2, a1, a2, theta_degrees, num
         scale = 2 * np.pi / lattice_constant
 
         if lattice_type == "Square":
-            scale = 2 * np.pi / lattice_constant
-
             return [
                 scale * np.array([1.0, 0.0]),
                 scale * np.array([0.0, 1.0]),

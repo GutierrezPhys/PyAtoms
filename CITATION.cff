@@ -1,0 +1,15 @@
+cff-version: "1.2.0"
+message: "If you use PyAtoms in your research, please cite the software and our paper (https://arxiv.org/abs/2412.18332)."
+title: "PyAtoms"
+type: software
+authors:
+  - given-names: Christopher
+    family-names: Gutiérrez
+  - given-names: Asari G.
+    family-names: Prado
+  - given-names: Jacob
+    family-names: González
+version: "2.1.4"
+license: "GPL-3.0-or-later"
+url: "https://github.com/GutierrezPhys/PyAtoms"
+repository-code: "https://github.com/GutierrezPhys/PyAtoms"

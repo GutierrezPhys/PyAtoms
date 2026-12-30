@@ -1,4 +1,5 @@
  # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 PYATOMS ATOM SIMULATOR
 Created on Mon Nov 15 14:45:06 2021
@@ -6,42 +7,33 @@ Created on Mon Nov 15 14:45:06 2021
 
 Modification Log
 ----------------
+2026-12-28 - Jacob Gonzalez
+    - Removed unused simulation and matplotlib imports
+    - Updated the instructions for launching PyAtoms
+    - Removed remaining references to the inactive Spotify feature
+
+2026-12-27 - Jacob Gonzalez
+    - Extended drag-and-drop support to Anfatec parameter files and ASCII TXT/CSV image matrices
+
 2026-09-02 - Jacob Gonzalez
     - Added PyQt5/PyQt6 compatibility through QtPy
     - Replaced the Qt5-specific Matplotlib backend with the generic Qt backend
 """
 
 import sys
-import time
-
-import numpy as numpy
-
 from pathlib import Path
-
-from matplotlib.gridspec import GridSpec
-import matplotlib.pyplot as plt
 
 # PyQT imports for creating widgets/etc
 from qtpy.QtWidgets import * #QApplication, QSplashScreen, QProgressBar, QWidget, QLabel, QPushButton, QSpinBox, QMenu, QComboBox, QMainWindow, QHBoxLayout, QVBoxLayout, QSlider, QGroupBox, QGridLayout, QRadioButton, QDialog, QLineEdit, QInputDialog
 from qtpy.QtCore import * #Qt
 from qtpy.QtGui import * #QPainter, QColor, QPixmap, QFont
+from qtpy import PYQT5, PYSIDE2
 
 
-# THESE TWO ARE FOR EMBEDDING MATPLOTLIB PLOTS INTO PYQT5 GUIs
-from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-# FigureCanvasQTAgg : It will provide the canvas for the figure
-# NavigationToolbar2QT : It will provide the tool bar for the matplotlib figs (zooming in, panning, saving image, etc)
-# https://www.geeksforgeeks.org/how-to-embed-matplotlib-graph-in-pyqt5/
-
-
-
-
-# IMPORT OTHER FILES:
+# import the simulator wwidget which creates the controls and plots
 from .PyAtoms_Widgets import SimulatorWidget
-from .hexatoms import hexatoms
-from .squareatoms import squareatoms
-from .moirelattice import moirelattice
+from .splashscreen import STMSplashScreen
+
 
 
 # main window
@@ -63,7 +55,7 @@ class Window(QMainWindow):
         # Use 'self.' when defining basically any thing in the class - these are class member variables (?) they can be accessed in all functions throughout the class
 
         # Call functions to initialize everything else
-        self.setWindowTitle('PyAtoms v. 2.1.3') # Sets the title on the external window that pops up when you run the code
+        self.setWindowTitle('PyAtoms v. 2.1.4') # Sets the title on the external window that pops up when you run the code
 
         icon_path = Path(__file__).resolve().parent / "pyatoms.ico"
         self.setWindowIcon(QIcon(str(icon_path))) # Sets the icon on the external window
@@ -73,6 +65,20 @@ class Window(QMainWindow):
         self.show()
 
 
+    def showAbout(self):
+        about = QMessageBox(self)
+        about.setWindowTitle("About PyAtoms")
+        about.setText(f"<b>{self.windowTitle()}</b>")
+        about.setInformativeText(
+            "An interactive simulator for scanning probe microscopy images.<br><br>"
+            "Developed by Christopher Gutiérrez, Asari G. Prado, and Jacob González.<br><br>"
+            "If you use PyAtoms in your research, please cite our "
+            '<a href="https://arxiv.org/abs/2412.18332">paper</a>.'
+        )
+        about.setTextFormat(Qt.RichText)
+        about.setTextInteractionFlags(Qt.TextBrowserInteraction)
+        about.setStandardButtons(QMessageBox.Ok)
+        about.exec()
 
     ## Tried to change the numbers here to change the size of the window but it doesnt work?
     def initGeo(self): 
@@ -316,6 +322,14 @@ class Window(QMainWindow):
         self.topControlsTabs.addTab(analysisToolsPage,"Analysis tools")
         self.topControlsTabs.addTab(experimentalPage,"Experimental comparison")
 
+        # about button in the corner of the tab bar
+        aboutButton = QToolButton(self.topControlsTabs)
+        aboutButton.setText("About")
+        aboutButton.setAutoRaise(True)
+        aboutButton.setToolTip("About PyAtoms and citation information")
+        aboutButton.clicked.connect(self.showAbout)
+        self.topControlsTabs.setCornerWidget(aboutButton, Qt.TopRightCorner)
+
         self.topControlsTabs.currentChanged.connect(
             lambda index: QTimer.singleShot(
                 0,
@@ -518,7 +532,7 @@ class Window(QMainWindow):
             return
 
         # prefer a supported STM data file if several files were dropped
-        filePath = next((path for path in filePaths if path.lower().endswith((".sxm", ".gwy"))), filePaths[0])
+        filePath = next((path for path in filePaths if path.lower().endswith((".sxm", ".gwy", ".txt", ".csv"))), filePaths[0])
 
         loaded = self.SimWidget.loadExperimentalFile(filePath)
 
@@ -535,81 +549,57 @@ class Window(QMainWindow):
     # Overriding keyPressEvent so that if the escape button is pressed, it doesn't automatically close the program
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Escape:
-            # print("Esc clicked")
-            self.esc_error = QMessageBox()
-            self.esc_error.setWindowTitle("Warning!")
-            self.esc_error.setText("Escape button pressed. Do you want to exit the program?")
-            self.esc_error.setIcon(QMessageBox.Warning)
-            self.esc_error.setStandardButtons(QMessageBox.Cancel)
-            self.esc_error.addButton(QPushButton("Exit program"), QMessageBox.NoRole) # Add a custom button, from https://stackoverflow.com/questions/15682665/how-to-add-custom-button-to-a-qmessagebox-in-pyqt4
-            x = self.esc_error.exec()
-            # print((x))
-            if x == 0: # if x =0, this means the Exit program button was clicked (found out by just printing the value of x for each button)
-                sys.exit(app.exec_()) # Exit program if the exit button was clicked
+            dialog = QMessageBox(self)
+            dialog.setWindowTitle("Warning!")
+            dialog.setText("Escape button pressed. Do you want to exit the program?")
+            dialog.setIcon(QMessageBox.Warning)
+            dialog.setStandardButtons(QMessageBox.Cancel)
+
+            exit_button = dialog.addButton("Exit program", QMessageBox.AcceptRole)
+
+            dialog.setDefaultButton(QMessageBox.Cancel)
+            dialog.setEscapeButton(QMessageBox.Cancel)
+
+            dialog.exec()
+
+            if dialog.clickedButton() == exit_button:
+                self.close()
+
+            event.accept()
+
+        else:
+            super().keyPressEvent(event)
 
 
-
-
-# Handle high resolution displays:  https://stackoverflow.com/questions/39247342/pyqt-gui-size-on-high-resolution-screens
-if hasattr(Qt, 'AA_EnableHighDpiScaling'):
-    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
-if hasattr(Qt, 'AA_UseHighDpiPixmaps'):
-    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
-    
-# To run, go to the file path location in terminal and type  'python PyAtoms_GUI.py'
-# driver code
-# if __name__ == '__main__':  # this won't be run when imported... https://stackoverflow.com/questions/6523791/why-is-python-running-my-module-when-i-import-it-and-how-do-i-stop-it
-                            # # code here will only run when you invoke 'python main.py'
+# run with python -m pyatoms.PyAtoms_GUI or use the pyatoms command after installation
 
 def main():
-    # creating apyqt5 application
+    # enable high DPI support in Qt5 (enabled by default in Qt6)
+    # https://doc.qt.io/qt-6/highdpi.html
+    if PYQT5 or PYSIDE2:
+        QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+        QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+
+    # creating the qt application
     app = QApplication(sys.argv)
 
-    # Create splash screen (loading screen) from https://gist.github.com/345161974/8897f9230006d51803c987122b3d4f17
-    # splash_pix = QPixmap("HH.png")
-    # splash_pix = QPixmap("logo_magma_Small.png")
-
     logo_path = Path(__file__).resolve().parent / "logo_magma_Small.png"
-    splash_pix = QPixmap(str(logo_path))
-    
-    # splash_pix.scaledToHeight(240, Qt.SmoothTransformation)
-    splash = QSplashScreen(splash_pix, Qt.WindowStaysOnTopHint) # WindowStaysOnTopHint: to keep it above all the other windows on the desktop.
-    # splash.setWindowFlags(Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint) # I commented this out and it fixed the issues of it reappearing after clicking away and back from hte gui
-    splash.setEnabled(False)
+    pixmap = QPixmap(str(logo_path))
 
-    fontsize=40
-    font = splash.font()
-    font.setPixelSize(fontsize)
-    font.setWeight(QFont.Bold)
-    splash.setFont(font)
+    main_window = None
 
-    # adding progress bar
-    progressBar = QProgressBar(splash)
-    progressBar.setMaximum(10)
-    progressBar.setGeometry(0, splash_pix.height() - 50, splash_pix.width(), 20)
+    if pixmap.isNull():
+        main_window = Window()
 
-    splash.show()
-    splash.showMessage("<h1><font color='white'>Loading...</font></h1>",Qt.AlignBottom, Qt.black)
-    
+    else: 
+        splash = STMSplashScreen(pixmap)
 
-    for i in range(1, 12):
-        progressBar.setValue(i)
-        t = time.time()
-        while time.time() < t + 0.1:
-           app.processEvents()
+        def open_main_window():
+            nonlocal main_window
+            main_window = Window()
+            splash.finish(main_window)
 
-    # Simulate something that takes time
-    time.sleep(1)
-
-    # creating a window object
-    main = Window()
-       
-    # showing the window
-    #    main.show()
-
-    splash.finish(main) # Remove the splash when the_editor has finished setting itself up.
-
-    splash.close()
+        splash.start(open_main_window)
 
     # loop
     sys.exit(app.exec_())

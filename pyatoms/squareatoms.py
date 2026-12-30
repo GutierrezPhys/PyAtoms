@@ -1,4 +1,5 @@
  # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 ATOM SIMULATOR squareatoms
 Created on Mon Nov 15 14:45:06 2021
@@ -10,14 +11,6 @@ import numpy as np
 from numpy import fft as npf
 from numpy import cos as cos
 from numpy import sin as sin
-from numpy import tan as tan
-from numpy import arcsin as arcsin
-from numpy import arccos as arccos
-from numpy import arctan as arctan
-
-from numpy import sqrt as sqrt
-from numpy import log as log
-from numpy import pi as pi
 
 
 def squareatoms(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local lattice axes"):
@@ -26,8 +19,6 @@ def squareatoms(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local l
 
     Creates a (pix x pix) image array of a square atomic lattice with periodicity 'a' (nm),
     rotated from the x-direction by an angle theta. The image has side length L (nm).
-    If honeycomb == 1, it creates the same image but with honeycomb pattern. 
-    For either choice, the image height is normalized to [0,1].
 
     Args:
 
@@ -36,13 +27,12 @@ def squareatoms(pix, L, a, theta, e11, e12, e22, center, strain_frame = "Local l
     a [float]: atomic lattice constant in nanometers
     theta [degrees]: angle to rotate the image
     e11, e12, e22 [float]: strain tensor elements
-    honeycomb [0 or 1]: is asking whether you want the atoms as dots (0) or holes (1)
-    origin is optional, you can give a lattice vector [o1,o2]
-        where o1,o2 are pixel positions of your origin
+    center [tuple]: lattice origin in nanometers
+    strain_frame [str]: coordinate frame in which strain is applied
     """
   
 
-    # Create a meshgrid of 'pix' number of points, values from 0 --> L
+    # Create a meshgrid of 'pix' points along each axis with spacing L/(pix-1)
     xx = np.arange(-(pix//2),(pix-1)//2 + 1)*L/(pix-1) 
     [X,Y] = np.meshgrid(xx,xx)
     
@@ -65,14 +55,12 @@ def evaluateSquareLatticeAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_
     X0 = center[0]
     Y0 = center[1] 
 
-    # Reciprocal lattice vectors for square crystal WITH STRAIN
-    # k1 = (2*np.pi/a)*np.array([1 + e11, e12])
-    # k2 = (2*np.pi/a)*np.array([e12, 1 + e22]) 
+    # unstrained reciprocal lattice vectors for a square crystal
 
     k1_unstrained = (2*np.pi/a)*np.array([1, 0])
     k2_unstrained = (2*np.pi/a)*np.array([0, 1])
 
-    # TESTING:
+    # apply strain through the inverse deformation matrix
     strain_tensor = np.array([[e11, e12],
                              [e12, e22]])
     
@@ -80,10 +68,6 @@ def evaluateSquareLatticeAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_
 
     k1_strained = np.matmul(k1_unstrained, reciprocal_strain)
     k2_strained = np.matmul(k2_unstrained, reciprocal_strain)
-
-    # original
-    # k1_strained = (2*np.pi/a)*np.array([1 - e11, -e12])
-    # k2_strained = (2*np.pi/a)*np.array([-e12, 1 - e22])
 
     ## Rotate the lattice by theta (in degrees)
     # Convert theta to radians
@@ -98,16 +82,8 @@ def evaluateSquareLatticeAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_
         k1 = np.matmul(k1_unstrained, rotmat)
         k2 = np.matmul(k2_unstrained, rotmat)
 
-        # TESTING:
         k1 = np.matmul(k1, reciprocal_strain)
         k2 = np.matmul(k2, reciprocal_strain)
-
-        # original
-        # k1 = np.array([k1[0] - e11*k1[0] - e12*k1[1],
-        #                k1[1] - e12*k1[0] - e22*k1[1]])
-
-        # k2 = np.array([k2[0] - e11*k2[0] - e12*k2[1],
-        #                k2[1] - e12*k2[0] - e22*k2[1]])
         
     else:
         # strain along local axes then rotate
@@ -129,7 +105,7 @@ def evaluateSquareLatticeAtCoords(X, Y, a, theta, e11, e12, e22, center, strain_
 
     return Z
 
-# explicit function to normalize the 2D maatrix
+# explicit function to normalize the 2D matrix
 def mat2gray(Z_un):
     Z_min = np.min(Z_un)
     Z_max = np.max(Z_un)
