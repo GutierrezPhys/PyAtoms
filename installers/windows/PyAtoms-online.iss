@@ -48,7 +48,7 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [Files]
 Source: "requirements-online-2.1.4.txt"; Flags: dontcopy noencryption
-Source: "..\..\dist\2.1.4-licensed-final\{#PyAtomsWheel}"; Flags: dontcopy noencryption; Hash: "fee8ebc0cfb1db74372cccffa5053d01d0537ddf3346de30e1e6777c7d2f6839"
+Source: "..\..\dist\2.1.4-licensed-final\{#PyAtomsWheel}"; Flags: dontcopy noencryption; Hash: "b9ea4682cd1aabc62fb9c1dbacf7c22f7d5a977864b30f873c391337db88633b"
 
 Source: "pyatoms.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
