@@ -1,8 +1,8 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
-; PyAtoms Windows Online Installer
+; PyAtoms Windows Installer
 ; @author: Jacob
 
-#define MyAppName "PyAtoms (Online)"
+#define MyAppName "PyAtoms"
 #define MyAppVersion "2.1.4"
 #define PythonVersion "3.13.17"
 #define PythonArchive "python-3.13.17-amd64.zip"
@@ -63,6 +63,7 @@ Filename: "{app}\python\pythonw.exe"; Parameters: "-I -m pyatoms.PyAtoms_GUI"; W
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\python"
+Type: dirifempty; Name: "{app}"
 
 [Code]
 var
@@ -143,11 +144,14 @@ begin
 
   InstallRoot := ExpandConstant('{app}');
 
-  { protect existing installations }
+  { protect existing installations but allow empty directories }
   if DirExists(InstallRoot) then
   begin
-    Result := 'The destination folder already exists. Uninstall the existing PyAtoms Online installation before continuing.';
-    Exit;
+    if not RemoveDir(InstallRoot) then
+    begin
+      Result := 'The destination folder already exists. Uninstall the existing PyAtoms installation before continuing.';
+      Exit;
+    end;
   end;
 
   if not ForceDirectories(InstallRoot) then
